@@ -20,7 +20,7 @@ cliques; quem apresenta só avança e comenta.
 
 | Ato | Passos | Para quê |
 |---|---|---|
-| 0 | 2 | abertura: o vocabulário foi digitado, não programado |
+| 0 | 4 | abertura: o vocabulário foi digitado, não programado; o mapa mostra a Ana herdando as regras dos grupos |
 | 1 | 4 | Bruno é negado, e a tela mostra por quê (HU-01, HU-09) |
 | 2 | 2 | a condição é um documento JSON (HU-04, HU-14) |
 | 3 | 4 | quem pode, e o filtro que vira `WHERE` (HU-10, HU-11) |

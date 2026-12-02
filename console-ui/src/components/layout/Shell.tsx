@@ -13,9 +13,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
-// na ordem em que se aprende: perguntar, perguntar ao contrário, e depois as
-// peças que formam a resposta (quem, as regras, sobre o quê, o vocabulário)
+// na ordem em que se aprende: o mapa do cenário, perguntar, perguntar ao
+// contrário, e depois as peças que formam a resposta (quem, as regras, sobre o
+// quê, o vocabulário)
 const ABAS = [
+  { para: '/mapa', rotulo: 'Mapa' },
   { para: '/simulador', rotulo: 'Perguntar' },
   { para: '/consultas', rotulo: 'Quem pode?' },
   { para: '/principais', rotulo: 'Pessoas' },

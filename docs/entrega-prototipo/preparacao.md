@@ -107,7 +107,7 @@ linter e testes, e medimos honestamente quanto do código veio dela.
 
 ## No dia
 
-- [ ] `cd console-ui && TOUR_AUTO=1 pnpm tour`: diz "19/19 passos ok"?
+- [ ] `cd console-ui && TOUR_AUTO=1 pnpm tour`: diz "21/21 passos ok"?
 - [ ] Notebook carregado, com o navegador aberto no `slides.html`.
 - [ ] Passador de slides: ele também avança o tour (manda PageDown).
 - [ ] Se o tour falhar na hora: `docs/entrega-prototipo/roteiro-demo.md`, "plano B".

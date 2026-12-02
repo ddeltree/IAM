@@ -15,9 +15,33 @@ export const passos = [
   {
     ato: 0,
     titulo: 'O cenário: um serviço de arquivos',
-    texto: `<p>Três usuárias: <b>Ana</b>, <b>Bruno</b> e <b>Carla</b>. Dois grupos: Leitores e
-      Escritores. Buckets com dono, e um papel de <b>Auditor</b>.</p>
-      <p>Aqui em cima escolhemos <b>quem está perguntando</b>: cada resposta depende de quem pede.</p>`,
+    texto: `<p>Em <b>Mapa</b>: três pessoas, <b>Ana</b>, <b>Bruno</b> e <b>Carla</b>. Dois grupos,
+      Leitores e Escritores, e um papel de <b>Auditor</b>.</p>
+      <p>À direita, as políticas: cada uma é um conjunto de regras. As linhas dizem quem recebe o quê.</p>`,
+    acao: (t) => t.aba('Mapa'),
+    destaque: (t) => t.main.locator('[data-no]').locator('xpath=../../..'),
+  },
+  {
+    ato: 0,
+    titulo: 'A Ana herda dos grupos',
+    texto: `<p>A Ana não tem regra nenhuma em nome dela. Ela recebe as regras dos grupos de que faz
+      parte: <b>Leitores</b> e <b>Escritores</b>, e das políticas anexadas a eles.</p>
+      <p>É isto que o motor percorre quando a Ana pede alguma coisa.</p>`,
+    acao: async (t) => {
+      await t.clicar(t.main.getByRole('button', { name: 'Ana', exact: true }))
+      await t.main.getByText('Regras que valem para Ana').waitFor()
+    },
+    destaque: (t) =>
+      t.main
+        .locator('[data-no]')
+        .first()
+        .locator('xpath=../../..')
+        .or(t.main.getByText('Regras que valem para Ana').locator('..')),
+  },
+  {
+    ato: 0,
+    titulo: 'Quem pergunta',
+    texto: `<p>Aqui em cima escolhemos <b>quem está perguntando</b>: cada resposta depende de quem pede.</p>`,
     destaque: (t) => t.page.getByRole('banner').getByRole('combobox'),
   },
 
