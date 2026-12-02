@@ -1,9 +1,29 @@
 # IAM — um sistema de autorização, e duas aplicações dele
 
-Trabalho de POO. O assunto é o **sistema de autorização**: um componente
+O assunto é o **sistema de autorização**: um componente
 genérico, inspirado no IAM da AWS, que decide se alguém pode uma ação sobre um
 recurso — e que se deixa consultar. As duas aplicações existem para exercitá-lo,
 não o contrário.
+
+## Entrega final · Tópicos em Sistemas de Informação
+
+José Davi Alexandre dos Santos · Davi Aloízio Lima Ribeiro · Wellington de Melo ·
+Prof. Patrick Brito · apresentação em 04/12/2026
+
+| Entregável | Onde |
+|---|---|
+| Pacote de contexto: histórias, ADRs, C4, contrato, modelo de dados | [`docs/`](docs/README.md) |
+| Guia de código e linter | [`CLAUDE.md`](CLAUDE.md) · [`backend/iam-core/checkstyle.xml`](backend/iam-core/checkstyle.xml) · ESLint nos dois frontends |
+| Registro de uso de IA | [`docs/uso-de-ia.md`](docs/uso-de-ia.md) |
+| Retrospectiva | [`docs/retrospectiva.pdf`](docs/retrospectiva.pdf) |
+| Slides da apresentação | [`docs/entrega-prototipo/slides.pdf`](docs/entrega-prototipo/slides.pdf) |
+| Demonstração | [`docs/entrega-prototipo/roteiro-demo.md`](docs/entrega-prototipo/roteiro-demo.md), rodando localmente |
+
+**Sobre a publicação.** O produto é uma biblioteca que os backends importam, e não uma
+aplicação com site e banco próprios (ADR-001). Por isso não há URLs no Render, na Vercel
+ou no Neon. O que se executa são as duas aplicações de demonstração abaixo, localmente.
+
+## O repositório
 
 ```
 backend/iam-core/   o componente. Zero dependências de compilação.
@@ -93,6 +113,10 @@ que mantém tudo na mesma origem e faz o cookie de sessão chegar ao backend.
 cd backend && mvn test     # 59 no núcleo, 104 no classroom, 11 no console
 ```
 
+O `mvn test` também roda o **Checkstyle** do núcleo antes de compilar, com limites de
+tamanho e complexidade (método até 30 linhas, complexidade ciclomática até 10, até 5
+parâmetros). Uma violação quebra o build. Nos frontends, `pnpm lint`.
+
 ## Primeiros passos no classroom
 
 O estado vive em memória e some quando o servidor para. Ao subir só existe o
@@ -130,4 +154,6 @@ backend/
     src/main/java/poo/console/api/     as rotas, incluindo /simular
 frontend/src/                a interface do classroom
 console-ui/src/              a interface do console
+docs/                        pacote de contexto, registro de IA, retrospectiva e slides
+CLAUDE.md                    o guia de código que a IA lê a cada sessão
 ```
