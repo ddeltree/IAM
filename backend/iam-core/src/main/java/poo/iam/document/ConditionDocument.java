@@ -59,23 +59,25 @@ public final class ConditionDocument {
           "Uma condição é um objeto de operadores, e veio " + node.getClass().getSimpleName());
 
     var partes = new ArrayList<Condition>();
-    for (var entrada : ((Map<?, ?>) node).entrySet()) {
-      var nome = String.valueOf(entrada.getKey());
-      var valor = entrada.getValue();
-      switch (nome) {
-        case "TodasAs" -> partes.add(new TodasAs(lerLista(valor, operadores)));
-        case "AlgumaDas" -> partes.add(new AlgumaDas(lerLista(valor, operadores)));
-        case "Negacao" -> partes.add(new Negacao(ler(valor, operadores)));
-        case "Nunca" -> partes.add(Condition.NUNCA);
-        case "Opaca" -> throw new IllegalArgumentException(
-            "Condição opaca não volta de documento: o que foi escrito é código, não dado");
-        default -> partes.add(lerComparacoes(nome, valor, operadores));
-      }
-    }
+    for (var entrada : ((Map<?, ?>) node).entrySet())
+      partes.add(lerEntrada(String.valueOf(entrada.getKey()), entrada.getValue(), operadores));
     if (partes.isEmpty())
       return Condition.SEMPRE;
     // várias entradas no mesmo bloco são um E, como na AWS
     return partes.size() == 1 ? partes.get(0) : new TodasAs(partes);
+  }
+
+  /** Uma entrada do bloco: um combinador, ou um operador de comparação. */
+  private static Condition lerEntrada(String nome, Object valor, OperatorRegistry operadores) {
+    return switch (nome) {
+      case "TodasAs" -> new TodasAs(lerLista(valor, operadores));
+      case "AlgumaDas" -> new AlgumaDas(lerLista(valor, operadores));
+      case "Negacao" -> new Negacao(ler(valor, operadores));
+      case "Nunca" -> Condition.NUNCA;
+      case "Opaca" -> throw new IllegalArgumentException(
+          "Condição opaca não volta de documento: o que foi escrito é código, não dado");
+      default -> lerComparacoes(nome, valor, operadores);
+    };
   }
 
   private static List<Condition> lerLista(Object node, OperatorRegistry operadores) {

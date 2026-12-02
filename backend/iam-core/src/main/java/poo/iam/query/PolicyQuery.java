@@ -146,19 +146,9 @@ public final class PolicyQuery {
     var doRecurso = motor.getContexto().resolver(null, recurso);
     var candidatos = new LinkedHashSet<User>();
 
-    for (Group grupo : diretorio.grupos()) {
-      for (Statement statement : concessoes(grupo.getStatements(), permissao)) {
-        // uma cláusula que mira TURMA/3 não candidata ninguém para a turma 9,
-        // e isso se decide sem avaliar condição nenhuma
-        if (!statement.getResource().casa(recurso))
-          continue;
-        var restricao = PrincipalConstraintExtractor.extrair(statement.getCondition(), doRecurso);
-        if (restricao.irrestrita())
-          candidatos.addAll(grupo.getUsers());
-        else
-          adicionarPorId(candidatos, grupo.getUsers(), restricao.getIds());
-      }
-    }
+    for (Group grupo : diretorio.grupos())
+      candidatos.addAll(alcancaveis(grupo.getStatements(), grupo.getUsers(), permissao, recurso,
+          doRecurso));
 
     // concessões inline não estão indexadas por parte nenhuma: percorrer os
     // usuários é inevitável, mas basta olhar as cláusulas, sem avaliar condição
@@ -171,23 +161,34 @@ public final class PolicyQuery {
 
     // a política anexada ao próprio recurso também concede, e aqui ela é barata
     // de considerar: o recurso está fixo, então basta ler as cláusulas dele
-    if (politicasDeRecurso != null && recurso != null) {
-      var doRecursoPolicy = politicasDeRecurso.politicaDe(recurso);
-      if (doRecursoPolicy != null) {
-        for (Statement statement : concessoes(doRecursoPolicy.getStatements(), permissao)) {
-          if (!statement.getResource().casa(recurso))
-            continue;
-          var restricao = PrincipalConstraintExtractor.extrair(statement.getCondition(), doRecurso);
-          if (restricao.irrestrita())
-            candidatos.addAll(diretorio.usuarios());
-          else
-            adicionarPorId(candidatos, new LinkedHashSet<>(diretorio.usuarios()),
-                restricao.getIds());
-        }
-      }
-    }
+    var doRecursoPolicy = politicasDeRecurso == null || recurso == null
+        ? null : politicasDeRecurso.politicaDe(recurso);
+    if (doRecursoPolicy != null)
+      candidatos.addAll(alcancaveis(doRecursoPolicy.getStatements(), diretorio.usuarios(),
+          permissao, recurso, doRecurso));
 
     return new ArrayList<>(candidatos);
+  }
+
+  /**
+   * Quem, dentre {@code universo}, as concessões de {@code statements} poderiam
+   * alcançar sobre {@code recurso}.
+   */
+  private static Set<User> alcancaveis(Set<Statement> statements, Collection<User> universo,
+      Permission permissao, Resource recurso, RequestContext doRecurso) {
+    var candidatos = new LinkedHashSet<User>();
+    for (Statement statement : concessoes(statements, permissao)) {
+      // uma cláusula que mira TURMA/3 não candidata ninguém para a turma 9,
+      // e isso se decide sem avaliar condição nenhuma
+      if (!statement.getResource().casa(recurso))
+        continue;
+      var restricao = PrincipalConstraintExtractor.extrair(statement.getCondition(), doRecurso);
+      if (restricao.irrestrita())
+        candidatos.addAll(universo);
+      else
+        adicionarPorId(candidatos, universo, restricao.getIds());
+    }
+    return candidatos;
   }
 
   /**
