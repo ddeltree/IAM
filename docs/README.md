@@ -22,7 +22,8 @@ no IAM da AWS. Comece pelo [README da raiz](../README.md) e pelo
 | Registro de uso de IA | [`uso-de-ia.md`](uso-de-ia.md): ferramentas, estrutura de prompt, tabela de interações, proporção do código, erros da IA |
 | Retrospectiva (até duas páginas) | [`retrospectiva.pdf`](retrospectiva.pdf) · fonte em [`retrospectiva.md`](retrospectiva.md) |
 | Apresentação | [`entrega-prototipo/slides.pdf`](entrega-prototipo/slides.pdf) · [`slides.html`](entrega-prototipo/slides.html) (abra no navegador e aperte **P** para ver as notas de fala) · fonte em [`slides.md`](entrega-prototipo/slides.md) |
-| Roteiro da demonstração | [`entrega-prototipo/roteiro-demo.md`](entrega-prototipo/roteiro-demo.md) (3 min) · completo em [`ROTEIRO.md`](../ROTEIRO.md) |
+| Demonstração | tour guiado do console: `cd console-ui && pnpm tour` · [`entrega-prototipo/roteiro-demo.md`](entrega-prototipo/roteiro-demo.md) (teclas, atos e plano B) |
+| Preparação da equipe | [`entrega-prototipo/preparacao.md`](entrega-prototipo/preparacao.md): quem apresenta o quê, perguntas prováveis e respostas |
 | Entregas anteriores | requisitos em [`entrega-requisitos/`](entrega-requisitos/) · arquitetura em [`entrega-arquitetura/`](entrega-arquitetura/) (slides e o prompt das duas propostas) |
 
 Os PDFs se regeneram com [`gerar-pdfs.sh`](gerar-pdfs.sh) (precisa de `marp`, `python3-markdown` e `chromium`).

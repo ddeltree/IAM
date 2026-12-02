@@ -17,7 +17,7 @@ Prof. Patrick Brito · apresentação em 04/12/2026
 | Registro de uso de IA | [`docs/uso-de-ia.md`](docs/uso-de-ia.md) |
 | Retrospectiva | [`docs/retrospectiva.pdf`](docs/retrospectiva.pdf) |
 | Slides da apresentação | [`docs/entrega-prototipo/slides.pdf`](docs/entrega-prototipo/slides.pdf) |
-| Demonstração | [`docs/entrega-prototipo/roteiro-demo.md`](docs/entrega-prototipo/roteiro-demo.md), rodando localmente |
+| Demonstração | tour guiado do console, rodando localmente: `cd console-ui && pnpm tour` ([roteiro e teclas](docs/entrega-prototipo/roteiro-demo.md)) |
 
 **Sobre a publicação.** O produto é uma biblioteca que os backends importam, e não uma
 aplicação com site e banco próprios (ADR-001). Por isso não há URLs no Render, na Vercel

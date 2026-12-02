@@ -305,11 +305,11 @@ Quem abre: Davi Aloízio. Uma frase só: "Nosso projeto é uma biblioteca de aut
 
 <div class="roteiro">
 <div class="linha"><span class="min">2 min</span><span>O sistema: o problema, um exemplo e as histórias</span><span class="quem">Davi Aloízio</span></div>
-<div class="linha"><span class="min">3 min</span><span>Arquitetura: as decisões e o C4</span><span class="quem">Davi Aloízio</span></div>
+<div class="linha"><span class="min">3 min</span><span>Arquitetura: as decisões e o C4</span><span class="quem">José Davi</span></div>
 <div class="linha"><span class="min">4 min</span><span>Em funcionamento: a API e a demonstração</span><span class="quem">José Davi</span></div>
-<div class="linha"><span class="min">2 min</span><span>Como construímos com IA: contexto, guia e qualidade</span><span class="quem">Wellington</span></div>
-<div class="linha"><span class="min">3 min</span><span>Retrospectiva: o que a IA acertou e errou</span><span class="quem">Wellington</span></div>
-<div class="linha"><span class="min">1 min</span><span>Encerramento</span><span class="quem">José Davi</span></div>
+<div class="linha"><span class="min">3 min</span><span>Como construímos com IA: contexto, guia, qualidade e uso</span><span class="quem">Wellington</span></div>
+<div class="linha"><span class="min">2 min</span><span>Retrospectiva: os erros da IA</span><span class="quem">Davi Aloízio</span></div>
+<div class="linha"><span class="min">1 min</span><span>Encerramento e perguntas</span><span class="quem">José Davi</span></div>
 </div>
 
 <!--
@@ -461,6 +461,7 @@ Expressar e evoluir: curingas (EDITAR_* vale para todas as ações de editar), p
 <div class="faixa">O compilador garante a fronteira: o núcleo é um módulo que não importa nada de fora.</div>
 
 <!--
+Quem apresenta daqui até o fim da demonstração: José Davi.
 ADR (Architecture Decision Record) é o registro de uma decisão: contexto, decisão, alternativa descartada e consequências. A íntegra está em docs/adr/.
 ADR-001: a autorização roda DENTRO de cada aplicação, como biblioteca, e não como um serviço separado na rede. Pedimos à IA duas propostas e o grupo escolheu. Ganho: sem atraso de rede, e testa sem subir nada. Custo: cada aplicação tem a sua cópia da política.
 ADR-002: a condição é uma árvore de objetos, e não uma função. Uma função só dá para executar. Uma árvore dá para salvar em JSON, explicar ("comparei ana com bruno") e traduzir para SQL.
@@ -651,7 +652,6 @@ Resource é uma interface: as classes da aplicação a implementam (Turma, Post)
 <div class="faixa">As consultas só pré-filtram; quem decide cada caso é sempre o motor.</div>
 
 <!--
-Quem apresenta daqui até o fim da demonstração: José Davi.
 Esta tabela é o que um backend chama. O exemplo agora é o cenário da demonstração: um serviço de arquivos com Ana, Bruno e Carla; o bucket relatorios é da Ana.
 posso? Bruno escrever: false.
 por que não? A regra exige que o dono do recurso seja quem pede, e o motor mostra o que comparou: ana com bruno.
@@ -673,21 +673,24 @@ As respostas são reais: foram tiradas do console rodando.
 <div class="item"><span class="n">1</span><span class="t">HU-01 · HU-09</span><span class="d">Simulador: o Bruno não escreve no bucket da Ana, e a tela mostra os valores que a condição comparou</span></div>
 <div class="item"><span class="n">2</span><span class="t">HU-04 · HU-14</span><span class="d">Políticas: a condição é um documento JSON, não um <code>if</code></span></div>
 <div class="item"><span class="n">3</span><span class="t">HU-10 · HU-11</span><span class="d">Consultas: quem pode ler, e o filtro que vira <code>WHERE</code></span></div>
+<div class="item"><span class="n">+</span><span class="t">HU-07 · HU-08</span><span class="d">se perguntarem: política no próprio recurso, e assumir um papel</span></div>
 </div>
 
-<div class="faixa">Antes de começar: backend do console de pé na porta 7001 e cenário reiniciado.</div>
+<div class="faixa">Um tour guiado conduz o console: <code>pnpm tour</code>, em <code>console-ui/</code>.</div>
 
 <!--
-Siga docs/entrega-prototipo/roteiro-demo.md (3 minutos, três passos).
-Antes de apresentar: suba o backend do console (porta 7001) e a interface (5174), e clique em Reiniciar cenário.
-Se algo der errado, a tabela no fim do roteiro diz o que fazer.
+Rode o tour: cd console-ui && pnpm tour. Ele sobe o backend e a interface se não estiverem no ar, reinicia o cenário e abre o navegador.
+Cada cartão explica um conceito; o tour faz os cliques. Você só avança e comenta.
+Teclas: seta direita, espaço ou PageDown avançam (passador de slides funciona). Seta esquerda refaz o ato. R recomeça. H esconde o cartão.
+Atos 0 a 3 são a demonstração (3 minutos). Atos 4 e 5 são bônus, para perguntas: pnpm tour --ato 4 (política no recurso) ou --ato 5 (papel).
+Se o tour falhar: siga o roteiro manual em docs/entrega-prototipo/roteiro-demo.md.
 -->
 
 ---
 
 <!-- header: Contexto para a IA -->
 
-<div class="tempo">2 min</div>
+<div class="tempo">3 min</div>
 
 # Pacote de contexto em <code>/docs</code>
 
@@ -702,7 +705,7 @@ Se algo der errado, a tabela no fim do roteiro diz o que fazer.
 <div class="faixa">O exemplo de integração é um teste: se o contrato mudar, o build quebra.</div>
 
 <!--
-Quem apresenta daqui até a retrospectiva: Wellington.
+Quem apresenta daqui até "Como usamos a IA": Wellington.
 Pacote de contexto é o que entregamos à IA, e a qualquer pessoa, para trabalhar sem precisar perguntar: histórias, decisões, contrato da biblioteca, modelo de dados e o registro de uso de IA. Tudo em /docs.
 O exemplo de integração (ExemploDeAdaptacaoTest) é um teste: se alguém mudar a API e esquecer o exemplo, o build quebra.
 -->
@@ -776,8 +779,6 @@ Testes: 59 no núcleo, 174 contando as duas aplicações. Os mais importantes ve
 
 <!-- header: Retrospectiva -->
 
-<div class="tempo">3 min</div>
-
 # Como usamos a IA
 
 <div class="cols" style="margin-top: 20px">
@@ -817,6 +818,8 @@ Critérios: sozinha, a IA escrevia os testes junto e explicava o porquê nos com
 
 ---
 
+<div class="tempo">2 min</div>
+
 # Erros da IA e divergências
 
 <table class="erros" style="margin-top: 16px">
@@ -830,6 +833,7 @@ Critérios: sozinha, a IA escrevia os testes junto e explicava o porquê nos com
 <div class="faixa">Lição: a IA escreve o teste que ilustra a regra; passamos a exigir o teste que a sustenta.</div>
 
 <!--
+Quem apresenta: Davi Aloízio.
 Erro 1 é o principal. A pergunta "quem pode ler este arquivo?", com uma regra do tipo "Diferente", devolvia o contrário: "ninguém", quando a resposta certa era "Bruno e Carla". O teste dizia cobrir todos os operadores, mas testava só o Igual. Correção: o teste passou a pegar a lista de operadores do próprio código (44 combinações), e isso virou regra no CLAUDE.md.
 Erros 2 e 3: duas regras que valiam onde não deviam. Os dois foram achados por testes.
 Divergência: no começo, o "núcleo genérico" dependia do classroom. Viramos módulo Maven separado: agora é o compilador que impede.

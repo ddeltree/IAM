@@ -1,11 +1,40 @@
 # Demonstração · 3 minutos
 
-O [`ROTEIRO.md`](../../ROTEIRO.md) completo, cortado ao que cabe em 3 minutos.
-Política no recurso e papéis saem da demonstração e ficam para as perguntas (passos 5
-e 6 do roteiro completo). O linter, os testes e o `pom.xml` sem dependências já estão
-nos slides.
+## Com o tour guiado (o normal)
 
-## Antes de entrar na sala
+```bash
+cd console-ui && pnpm install    # só na primeira vez
+pnpm tour                         # ou: pnpm tour --ato 4
+```
+
+O tour sobe o backend do console (:7001) e a interface (:5174) se não estiverem no ar,
+reinicia o cenário e abre o navegador. Cada cartão explica um conceito e o tour faz os
+cliques; quem apresenta só avança e comenta.
+
+| Tecla | Faz |
+|---|---|
+| `→`, `Espaço`, `PageDown` (passador de slides) | avança |
+| `←`, `PageUp` | refaz o ato atual |
+| `R` | reinicia o cenário e volta ao começo |
+| `H` | esconde ou mostra o cartão |
+
+| Ato | Passos | Para quê |
+|---|---|---|
+| 0 | 2 | abertura: o vocabulário foi digitado, não programado |
+| 1 | 4 | Bruno é negado, e a tela mostra por quê (HU-01, HU-09) |
+| 2 | 2 | a condição é um documento JSON (HU-04, HU-14) |
+| 3 | 4 | quem pode, e o filtro que vira `WHERE` (HU-10, HU-11) |
+| 4 | 3 | bônus: política no próprio recurso (HU-07) · `pnpm tour --ato 4` |
+| 5 | 4 | bônus: assumir um papel (HU-08) · `pnpm tour --ato 5` |
+
+Os atos 0 a 3 são a demonstração. Os bônus ficam para as perguntas ("e papéis?").
+`TOUR_AUTO=1 pnpm tour` roda tudo sozinho, sem janela, e diz se algum passo falhou:
+rode antes de entrar na sala.
+
+## Sem o tour (plano B)
+
+O [`ROTEIRO.md`](../../ROTEIRO.md) completo, cortado ao que cabe em 3 minutos. Política
+no recurso e papéis ficam para as perguntas (passos 5 e 6 do roteiro completo).
 
 ```bash
 cd backend && mvn install -DskipTests
@@ -16,7 +45,7 @@ cd ../console-ui && pnpm install && pnpm dev     # http://localhost:5174
 
 Na tela: **Reiniciar cenário**.
 
-## 1. Uma decisão, e por que ela foi tomada · 75s · HU-01, HU-09
+### 1. Uma decisão, e por que ela foi tomada · 75s · HU-01, HU-09
 
 **Simulador**, identidade **Bruno**, `ESCREVER · BUCKET` sobre `BUCKET/relatorios` →
 **Negado**.
@@ -30,7 +59,7 @@ Troque para **Ana**, mesma pergunta → **Permitido**. A mesma cláusula agora a
 > "A mesma regra serve às duas. O que muda é o contexto, e é por isso que basta uma
 > regra para todo mundo, em vez de uma linha por pessoa."
 
-## 2. A condição é dado · 40s · HU-04, HU-14
+### 2. A condição é dado · 40s · HU-04, HU-14
 
 **Políticas** → editar `DonoMandaNoSeu`. Aponte o painel à direita:
 
@@ -41,7 +70,7 @@ Troque para **Ana**, mesma pergunta → **Permitido**. A mesma cláusula agora a
 > "Isto não é um `if` compilado. É um documento: ele se guarda, se lê de volta e se
 > inspeciona. É isso que torna possível a próxima tela."
 
-## 3. As perguntas ao contrário · 65s · HU-10, HU-11
+### 3. As perguntas ao contrário · 65s · HU-10, HU-11
 
 **Consultas**, identidade **Ana**.
 
