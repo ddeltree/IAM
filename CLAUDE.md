@@ -34,6 +34,42 @@ teste cabem numa classe que roda inteira em 136 ms.
 da mudança. Foi por isso que `OperatorRegistry.nomes()` passou a existir junto com a
 correção: sem ele, a lista voltaria a ser escrita à mão.
 
+## Quando o linter quebra o build, refatore
+
+`backend/iam-core/checkstyle.xml` mede tamanho e complexidade e roda em `mvn validate`,
+antes de compilar. Método que estoura se divide com a suíte verde antes e depois, como
+foi feito com `PolicyQuery.candidatos` e `ConditionDocument.ler` quando o linter entrou.
+Os limites mudam só por decisão do grupo, dita na mensagem do commit.
+
+## Camadas
+
+| Camada | Onde | O que pode |
+|---|---|---|
+| Núcleo | `backend/iam-core`, pacote `poo.iam` e subpacotes | importa só `java.*` e `poo.iam.*`; o módulo Maven garante |
+| ↳ motor e modelo | `poo.iam` | decide (`AuthorizationEngine`) e descreve quem pede e o que se pede |
+| ↳ condição | `poo.iam.condition` | a árvore de condições e os operadores; leituras novas da árvore entram como `ConditionVisitor` |
+| ↳ consultas | `poo.iam.query` | quem pode / onde posso; podam e perguntam ao motor, nunca decidem sozinhas |
+| ↳ documento | `poo.iam.document` | política ↔ `Map`/`List`/`String`, sem biblioteca de JSON |
+| ↳ contrato | `poo.iam.spi` | interfaces que a aplicação implementa |
+| Adaptadores | `poo.classroom.iam`, `poo.console` | implementam a `spi` e montam o `Iam` |
+| Rotas | `poo.api`, `poo.console.api` | validam a entrada, pedem permissão (`Utils.hasPermissionOrThrow` no classroom) e respondem |
+
+Uma capacidade nova do núcleo entra no núcleo, com teste no núcleo; a aplicação só a usa.
+
+## Nomes, erros, comentários e testes
+
+- **Nomes.** Conceitos herdados da AWS mantêm o nome dela (`Statement`, `Effect`, `Policy`,
+  `Principal`, `Resource`); o resto é português do domínio (`Decisao`, `quemPode`,
+  `ondePosso`). Teste se chama pela regra que sustenta (`aPodaEAVarreduraConcordamEmTodoOperador`).
+- **Erros.** O núcleo lança `IllegalArgumentException` ou `IllegalStateException` com uma
+  mensagem que diz o que veio. Acesso negado é uma `Decisao`, não exceção; quem vira 403 é
+  a rota. O `sid` da cláusula que negou fica fora da resposta ao usuário final.
+- **Comentários.** Dizem o porquê que o código não mostra. API pública do núcleo tem
+  Javadoc; [`docs/contrato-da-lib.md`](docs/contrato-da-lib.md) acompanha a mudança.
+- **Testes.** Toda capacidade entra junto com os seus testes, e `cd backend && mvn test`
+  fica verde antes do commit. `ExemploDeAdaptacaoTest` é o exemplo de integração do
+  README: mudou o contrato, muda o exemplo.
+
 ## Onde o trabalho acontece
 
 O assunto do repositório é o `backend/iam-core` — o componente de autorização, sem
