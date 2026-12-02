@@ -11,9 +11,11 @@ import {
 export default function SeletorDePermissao({
   valor,
   onChange,
+  rotulo = 'ação',
 }: {
   valor: { acao: string; tipo: string } | null
   onChange: (v: { acao: string; tipo: string } | null) => void
+  rotulo?: string
 }) {
   const { cenario } = useCenario()
   const chave = valor ? `${valor.acao}|${valor.tipo}` : ''
@@ -26,8 +28,8 @@ export default function SeletorDePermissao({
         onChange({ acao, tipo })
       }}
     >
-      <SelectTrigger>
-        <SelectValue placeholder="escolha a ação e o tipo" />
+      <SelectTrigger aria-label={rotulo}>
+        <SelectValue placeholder="escolha uma ação" />
       </SelectTrigger>
       <SelectContent>
         {(cenario?.permissoes ?? []).map((p) => (

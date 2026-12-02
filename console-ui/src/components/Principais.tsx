@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Plus, Trash2, UserPlus } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { Plus, Trash2, UserPlus, X } from 'lucide-react'
 import {
   anexarPolitica,
   apagarPrincipal,
@@ -10,10 +10,10 @@ import {
   removerClausula,
   sairDoGrupo,
 } from '@/lib/api'
-import { resumir } from '@/lib/condicao'
 import { useCenario } from '@/providers/CenarioProvider'
-import type { Principal, Statement } from '@/lib/types'
+import type { Principal } from '@/lib/types'
 import Titulo from './Titulo'
+import LinhaDeRegra from './LinhaDeRegra'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -25,76 +25,95 @@ import {
 } from '@/components/ui/select'
 
 const ABAS = [
-  { chave: 'usuarios', rotulo: 'Usuários' },
-  { chave: 'grupos', rotulo: 'Grupos' },
-  { chave: 'papeis', rotulo: 'Papéis' },
+  { chave: 'usuarios', rotulo: 'Pessoas', novo: 'nova pessoa' },
+  { chave: 'grupos', rotulo: 'Grupos', novo: 'novo grupo' },
+  { chave: 'papeis', rotulo: 'Papéis', novo: 'novo papel' },
 ] as const
 
 export default function Principais() {
   const { cenario, recarregar, escolherIdentidade } = useCenario()
   const [aba, setAba] = useState<'usuarios' | 'grupos' | 'papeis'>('usuarios')
+  const [criando, setCriando] = useState(false)
   const [novo, setNovo] = useState('')
   const [erro, setErro] = useState<string>('')
 
   const lista = cenario?.[aba] ?? []
+  const atual = ABAS.find((a) => a.chave === aba)!
 
   return (
     <>
       <Titulo
-        titulo="Principais"
-        explicacao={
-          <>
-            Usuários, grupos e papéis. Para o núcleo os três são a mesma coisa —
-            algo com um id e uma política —, e um usuário recebe as cláusulas
-            dos grupos porque <em>herda</em> deles, não porque o motor saiba o
-            que é um grupo.
-          </>
-        }
+        titulo="Pessoas, grupos e papéis"
+        explicacao="Quem pode pedir algo. Uma pessoa recebe as regras dos grupos de que faz parte; um papel só vale enquanto alguém o assume."
       />
 
-      <div className="mb-4 flex gap-1">
+      <div className="mb-4 flex flex-wrap items-center gap-1">
         {ABAS.map((a) => (
           <Button
             key={a.chave}
             variant={aba === a.chave ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setAba(a.chave)}
+            onClick={() => {
+              setAba(a.chave)
+              setCriando(false)
+            }}
           >
             {a.rotulo}
           </Button>
         ))}
+        {!criando && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="ml-auto"
+            onClick={() => setCriando(true)}
+          >
+            <Plus className="mr-1 h-3 w-3" /> {atual.novo}
+          </Button>
+        )}
       </div>
 
-      <form
-        className="mb-6 flex gap-2"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          if (!novo.trim()) return
-          setErro('')
-          try {
-            await criarPrincipal(aba, novo.trim())
-            setNovo('')
-            await recarregar()
-          } catch (err) {
-            setErro(String(err instanceof Error ? err.message : err))
-          }
-        }}
-      >
-        <Input
-          className="w-64"
-          placeholder={`nome do novo ${aba.slice(0, -1)}`}
-          value={novo}
-          onChange={(e) => setNovo(e.target.value)}
-        />
-        <Button type="submit" size="sm">
-          <Plus className="mr-1 h-3 w-3" /> criar
-        </Button>
-        {erro && (
-          <span className="text-destructive self-center text-sm">{erro}</span>
-        )}
-      </form>
+      {criando && (
+        <form
+          className="mb-6 flex flex-wrap items-center gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (!novo.trim()) return
+            setErro('')
+            try {
+              await criarPrincipal(aba, novo.trim())
+              setNovo('')
+              setCriando(false)
+              await recarregar()
+            } catch (err) {
+              setErro(String(err instanceof Error ? err.message : err))
+            }
+          }}
+        >
+          <Input
+            autoFocus
+            aria-label={`nome: ${atual.novo}`}
+            className="w-64"
+            placeholder="nome"
+            value={novo}
+            onChange={(e) => setNovo(e.target.value)}
+          />
+          <Button type="submit" size="sm">
+            criar
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setCriando(false)}
+          >
+            cancelar
+          </Button>
+          {erro && <span className="text-destructive text-sm">{erro}</span>}
+        </form>
+      )}
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {lista.map((p) => (
           <Cartao
             key={p.id}
@@ -104,7 +123,9 @@ export default function Principais() {
           />
         ))}
         {lista.length === 0 && (
-          <p className="text-muted-foreground">Nenhum ainda.</p>
+          <p className="text-muted-foreground">
+            Nenhum ainda. Use “{atual.novo}”, acima.
+          </p>
         )}
       </div>
     </>
@@ -121,6 +142,7 @@ function Cartao({
   onAssumir: (id: string) => void
 }) {
   const { cenario, identidade } = useCenario()
+  const [editando, setEditando] = useState(false)
   const [erro, setErro] = useState('')
 
   const tentar = async (acao: () => Promise<unknown>) => {
@@ -133,202 +155,244 @@ function Cartao({
     }
   }
 
+  const nomeDoGrupo = (id: string) =>
+    cenario?.grupos.find((g) => g.id === id)?.nome ?? id
+
   return (
     <div className="bg-card rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <strong>{principal.nome}</strong>
+        <strong className="text-base">{principal.nome}</strong>
         <code className="text-muted-foreground text-xs">{principal.id}</code>
-        <span className="bg-muted rounded px-1.5 py-0.5 text-xs">
-          {principal.tipo}
-        </span>
 
-        {principal.tipo === 'PAPEL' && identidade && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto"
-            onClick={() =>
-              tentar(async () => {
-                const sessao = await assumirPapel(principal.id, identidade.id)
-                onAssumir(sessao.id)
-              })
-            }
-          >
-            <UserPlus className="mr-1 h-3 w-3" /> assumir como {identidade.nome}
-          </Button>
-        )}
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className={principal.tipo === 'PAPEL' ? '' : 'ml-auto'}
-          onClick={() => tentar(() => apagarPrincipal(principal.id))}
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
+        <div className="ml-auto flex items-center gap-1">
+          {principal.tipo === 'PAPEL' && identidade?.tipo === 'USUARIO' && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                tentar(async () => {
+                  const sessao = await assumirPapel(principal.id, identidade.id)
+                  onAssumir(sessao.id)
+                })
+              }
+            >
+              <UserPlus className="mr-1 h-3 w-3" /> assumir como{' '}
+              {identidade.nome}
+            </Button>
+          )}
+          {principal.tipo !== 'SESSAO' && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setEditando(!editando)}
+            >
+              {editando ? 'pronto' : 'editar'}
+            </Button>
+          )}
+        </div>
       </div>
 
       {erro && <p className="text-destructive mt-2 text-sm">{erro}</p>}
 
-      {/* grupos, para usuários */}
-      {principal.tipo === 'USUARIO' && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-xs">grupos:</span>
-          {(principal.grupos ?? []).map((g) => (
-            <button
-              key={g}
-              className="bg-secondary hover:bg-destructive/15 rounded px-2 py-0.5 text-xs"
-              title="sair do grupo"
-              onClick={() => tentar(() => sairDoGrupo(principal.id, g))}
-            >
-              {g} ✕
-            </button>
-          ))}
-          <Select
-            value=""
-            onValueChange={(g) => tentar(() => entrarNoGrupo(principal.id, g))}
-          >
-            <SelectTrigger className="h-7 w-40 text-xs">
-              <SelectValue placeholder="entrar num grupo" />
-            </SelectTrigger>
-            <SelectContent>
-              {(cenario?.grupos ?? [])
-                .filter((g) => !principal.grupos?.includes(g.id))
-                .map((g) => (
-                  <SelectItem key={g.id} value={g.id}>
-                    {g.nome}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
-
-      {/* políticas anexadas */}
-      {principal.tipo !== 'SESSAO' && (
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground text-xs">
-            políticas anexadas:
-          </span>
-          {(principal.anexadas ?? []).map((nome) => (
-            <button
-              key={nome}
-              className="bg-secondary hover:bg-destructive/15 rounded px-2 py-0.5 text-xs"
-              title="desanexar"
-              onClick={() =>
-                tentar(() => desanexarPolitica(principal.id, nome))
+      <dl className="mt-3 grid gap-1 text-sm">
+        {principal.tipo === 'USUARIO' && (
+          <Linha rotulo="Grupos">
+            <Etiquetas
+              itens={(principal.grupos ?? []).map((g) => ({
+                id: g,
+                nome: nomeDoGrupo(g),
+              }))}
+              vazio="nenhum"
+              editando={editando}
+              rotuloRemover="sair do grupo"
+              onRemover={(g) => tentar(() => sairDoGrupo(principal.id, g))}
+            />
+            {editando && (
+              <Escolha
+                rotulo="entrar num grupo"
+                opcoes={(cenario?.grupos ?? [])
+                  .filter((g) => !principal.grupos?.includes(g.id))
+                  .map((g) => ({ id: g.id, nome: g.nome }))}
+                onEscolher={(g) => tentar(() => entrarNoGrupo(principal.id, g))}
+              />
+            )}
+          </Linha>
+        )}
+        {principal.tipo === 'GRUPO' && (
+          <Linha rotulo="Membros">
+            {(principal.membros ?? [])
+              .map(
+                (id) => cenario?.usuarios.find((u) => u.id === id)?.nome ?? id,
+              )
+              .join(', ') || 'ninguém'}
+          </Linha>
+        )}
+        {principal.tipo !== 'SESSAO' && (
+          <Linha rotulo="Políticas">
+            <Etiquetas
+              itens={(principal.anexadas ?? []).map((n) => ({
+                id: n,
+                nome: n,
+              }))}
+              vazio="nenhuma anexada"
+              editando={editando}
+              rotuloRemover="desanexar"
+              onRemover={(n) =>
+                tentar(() => desanexarPolitica(principal.id, n))
               }
-            >
-              {nome} ✕
-            </button>
-          ))}
-          <Select
-            value=""
-            onValueChange={(nome) =>
-              tentar(() => anexarPolitica(principal.id, nome))
-            }
-          >
-            <SelectTrigger className="h-7 w-44 text-xs">
-              <SelectValue placeholder="anexar política" />
-            </SelectTrigger>
-            <SelectContent>
-              {(cenario?.politicas ?? [])
-                .filter((p) => !principal.anexadas?.includes(p.nome))
-                .map((p) => (
-                  <SelectItem key={p.nome} value={p.nome}>
-                    {p.nome}
-                  </SelectItem>
-                ))}
-            </SelectContent>
-          </Select>
-        </div>
-      )}
+            />
+            {editando && (
+              <Escolha
+                rotulo="anexar política"
+                opcoes={(cenario?.politicas ?? [])
+                  .filter((p) => !principal.anexadas?.includes(p.nome))
+                  .map((p) => ({ id: p.nome, nome: p.nome }))}
+                onEscolher={(n) =>
+                  tentar(() => anexarPolitica(principal.id, n))
+                }
+              />
+            )}
+          </Linha>
+        )}
+      </dl>
 
-      {/* a política efetiva, separada por origem — é a pergunta "por que ele
-          pode isso?" respondida antes de qualquer simulação */}
+      {/* tudo o que o motor percorre para esta pessoa, com a origem de cada
+          regra: é o "por que ela pode isso?" respondido antes de perguntar */}
       <details className="mt-3">
         <summary className="cursor-pointer text-sm font-medium">
-          política efetiva ({principal.efetiva.length} cláusulas)
+          Todas as regras que valem para {principal.nome} (
+          {principal.efetiva.length})
         </summary>
         <div className="mt-2 space-y-1">
           {principal.efetiva.map((s, i) => (
-            <Linha
+            <LinhaDeRegra
               key={i}
-              statement={s}
-              podeRemover={s.origem === 'inline'}
-              onRemover={() =>
-                tentar(() => removerClausula(principal.id, s.sid))
+              regra={s}
+              origem={
+                s.origem === 'inline' ? 'regra própria' : `de ${s.origem}`
+              }
+              fim={
+                editando &&
+                s.origem === 'inline' && (
+                  <button
+                    className="hover:text-destructive"
+                    aria-label="remover regra"
+                    onClick={() =>
+                      tentar(() => removerClausula(principal.id, s.sid))
+                    }
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )
               }
             />
           ))}
           {principal.efetiva.length === 0 && (
             <p className="text-muted-foreground text-sm">
-              Nenhuma cláusula — este principal não pode nada.
+              Nenhuma regra: {principal.nome} não pode nada.
             </p>
           )}
         </div>
       </details>
 
-      {/* confiança, para papéis */}
       {principal.tipo === 'PAPEL' && (principal.confianca?.length ?? 0) > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-sm font-medium">
-            quem pode assumir ({principal.confianca!.length})
+            Quem pode assumir este papel ({principal.confianca!.length})
           </summary>
           <div className="mt-2 space-y-1">
             {principal.confianca!.map((s, i) => (
-              <Linha key={i} statement={s} />
+              <LinhaDeRegra key={i} regra={s} />
             ))}
           </div>
         </details>
+      )}
+
+      {editando && (
+        <div className="mt-4 border-t pt-3">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => tentar(() => apagarPrincipal(principal.id))}
+          >
+            <Trash2 className="mr-1 h-3.5 w-3.5" /> apagar {principal.nome}
+          </Button>
+        </div>
       )}
     </div>
   )
 }
 
-function Linha({
-  statement,
-  podeRemover,
+function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <dt className="text-muted-foreground w-20">{rotulo}</dt>
+      <dd className="flex flex-wrap items-center gap-1.5">{children}</dd>
+    </div>
+  )
+}
+
+function Etiquetas({
+  itens,
+  vazio,
+  editando,
+  rotuloRemover,
   onRemover,
 }: {
-  statement: Statement
-  podeRemover?: boolean
-  onRemover?: () => void
+  itens: { id: string; nome: string }[]
+  vazio: string
+  editando: boolean
+  rotuloRemover: string
+  onRemover: (id: string) => void
 }) {
+  if (itens.length === 0)
+    return <span className="text-muted-foreground">{vazio}</span>
   return (
-    <div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded px-2 py-1 text-xs">
-      <span
-        className={
-          'rounded px-1 font-mono ' +
-          (statement.effect === 'ALLOW'
-            ? 'bg-emerald-500/15 text-emerald-700'
-            : 'bg-destructive/15 text-destructive')
-        }
-      >
-        {statement.effect}
-      </span>
-      <code>{statement.action}</code>
-      <span className="text-muted-foreground">sobre</span>
-      <code>{statement.resource}</code>
-      {statement.condition && (
-        <span className="text-muted-foreground">
-          se {resumir(statement.condition)}
-        </span>
-      )}
-      {statement.origem && (
-        <span className="text-muted-foreground ml-auto">
-          {statement.origem === 'inline' ? 'inline' : `de ${statement.origem}`}
-        </span>
-      )}
-      {podeRemover && onRemover && (
-        <button
-          className="hover:text-destructive"
-          onClick={onRemover}
-          title="remover"
+    <>
+      {itens.map((item) => (
+        <span
+          key={item.id}
+          className="bg-secondary inline-flex items-center gap-1 rounded px-2 py-0.5"
         >
-          ✕
-        </button>
-      )}
-    </div>
+          {item.nome}
+          {editando && (
+            <button
+              className="hover:text-destructive"
+              aria-label={`${rotuloRemover}: ${item.nome}`}
+              onClick={() => onRemover(item.id)}
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </span>
+      ))}
+    </>
+  )
+}
+
+function Escolha({
+  rotulo,
+  opcoes,
+  onEscolher,
+}: {
+  rotulo: string
+  opcoes: { id: string; nome: string }[]
+  onEscolher: (id: string) => void
+}) {
+  if (opcoes.length === 0) return null
+  return (
+    <Select value="" onValueChange={onEscolher}>
+      <SelectTrigger className="h-7 w-44 text-xs" aria-label={rotulo}>
+        <SelectValue placeholder={`+ ${rotulo}`} />
+      </SelectTrigger>
+      <SelectContent>
+        {opcoes.map((o) => (
+          <SelectItem key={o.id} value={o.id}>
+            {o.nome}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

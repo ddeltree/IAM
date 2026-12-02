@@ -13,10 +13,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
+// na ordem em que se aprende: perguntar, perguntar ao contrário, e depois as
+// peças que formam a resposta (quem, as regras, sobre o quê, o vocabulário)
 const ABAS = [
-  { para: '/simulador', rotulo: 'Simulador' },
-  { para: '/consultas', rotulo: 'Consultas' },
-  { para: '/principais', rotulo: 'Principais' },
+  { para: '/simulador', rotulo: 'Perguntar' },
+  { para: '/consultas', rotulo: 'Quem pode?' },
+  { para: '/principais', rotulo: 'Pessoas' },
   { para: '/politicas', rotulo: 'Políticas' },
   { para: '/recursos', rotulo: 'Recursos' },
   { para: '/vocabulario', rotulo: 'Vocabulário' },
@@ -42,7 +44,7 @@ export default function Shell() {
           <div>
             <p className="text-lg font-semibold">Console IAM</p>
             <p className="text-muted-foreground text-xs">
-              o núcleo de autorização, com o vocabulário que você criar
+              quem pode fazer o quê, e por quê
             </p>
           </div>
 
@@ -50,20 +52,18 @@ export default function Shell() {
             {/* Não há login. Isto define de quem são todas as perguntas da
                 tela, e por isso fica grande e sempre visível — sem ele, "pode?"
                 não é uma pergunta completa. */}
-            <span className="text-muted-foreground text-sm">
-              perguntando como
-            </span>
+            <span className="text-muted-foreground text-sm">quem pergunta</span>
             <Select
               value={identidade?.id ?? ''}
               onValueChange={escolherIdentidade}
             >
-              <SelectTrigger className="w-56">
-                <SelectValue placeholder="escolha um principal" />
+              <SelectTrigger className="w-56" aria-label="quem pergunta">
+                <SelectValue placeholder="escolha quem pergunta" />
               </SelectTrigger>
               <SelectContent>
-                <Grupo rotulo="Usuários" itens={cenario?.usuarios} />
+                <Grupo rotulo="Pessoas" itens={cenario?.usuarios} />
                 <Grupo rotulo="Papéis" itens={cenario?.papeis} />
-                <Grupo rotulo="Sessões" itens={cenario?.sessoes} />
+                <Grupo rotulo="Agindo sob um papel" itens={cenario?.sessoes} />
               </SelectContent>
             </Select>
 
@@ -108,10 +108,8 @@ export default function Shell() {
         <div className="bg-accent text-accent-foreground border-b">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-6 py-2 text-sm">
             <span>
-              Você está exercendo o papel <strong>{identidade.papel}</strong>{' '}
-              como <strong>{identidade.origem}</strong>. As condições sobre{' '}
-              <code className="text-xs">principal:id</code> passam a comparar
-              com o id desta sessão, e não com o seu.
+              Você está agindo como <strong>{identidade.nome}</strong>. Enquanto
+              durar, quem pede é a sessão do papel, e não a pessoa.
             </span>
             <Button
               size="sm"

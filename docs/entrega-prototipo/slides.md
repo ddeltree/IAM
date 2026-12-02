@@ -670,9 +670,9 @@ As respostas são reais: foram tiradas do console rodando.
 ## O console, uma das aplicações do núcleo, rodando local
 
 <div class="itens">
-<div class="item"><span class="n">1</span><span class="t">HU-01 · HU-09</span><span class="d">Simulador: o Bruno não escreve no bucket da Ana, e a tela mostra os valores que a condição comparou</span></div>
+<div class="item"><span class="n">1</span><span class="t">HU-01 · HU-09</span><span class="d">Perguntar: o Bruno não escreve no bucket da Ana, e a tela mostra os valores que a condição comparou</span></div>
 <div class="item"><span class="n">2</span><span class="t">HU-04 · HU-14</span><span class="d">Políticas: a condição é um documento JSON, não um <code>if</code></span></div>
-<div class="item"><span class="n">3</span><span class="t">HU-10 · HU-11</span><span class="d">Consultas: quem pode ler, e o filtro que vira <code>WHERE</code></span></div>
+<div class="item"><span class="n">3</span><span class="t">HU-10 · HU-11</span><span class="d">Quem pode?: quem pode ler, e o filtro que vira <code>WHERE</code></span></div>
 <div class="item"><span class="n">+</span><span class="t">HU-07 · HU-08</span><span class="d">se perguntarem: política no próprio recurso, e assumir um papel</span></div>
 </div>
 

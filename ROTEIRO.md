@@ -24,21 +24,21 @@ Aba **Vocabulário**: as ações e os tipos. Nada disso está em código.
 
 ## 2. Uma decisão, e por que ela foi tomada · 90s
 
-Aba **Simulador**. Identidade no topo: **Bruno**.
+Aba **Perguntar**. Identidade no topo: **Bruno**.
 
-- Permissão `ESCREVER · BUCKET`, recurso `BUCKET/relatorios`. → **Negado**.
-- Aponte o bloco do meio: há **uma cláusula** falando sobre escrever, vinda do
+- Ação `ESCREVER · BUCKET`, recurso `BUCKET/relatorios`. → **Não pode**.
+- Aponte **Por quê**: há **uma regra** falando sobre escrever, vinda do
   grupo Escritores, e ela diz *condição não passou*.
-- Aponte o bloco de baixo, o **contexto resolvido**:
-  `recurso:dono = [ana]` contra `principal:id = [bruno]`.
+- Logo abaixo, *O que a condição comparou*:
+  `recurso:dono ana` contra `principal:id bruno`.
 
 > "Não é 'negado'. É: existe uma regra, ela alcança este recurso, e ela comparou
 > estes dois valores."
 
-- Troque a identidade para **Ana**, mesma pergunta. → **Permitido**, e a mesma
-  cláusula agora aparece marcada como *decidiu*.
+- Troque a identidade para **Ana**, mesma pergunta. → **Pode**, e a mesma
+  regra agora aparece marcada como *decidiu*.
 
-> "A mesma cláusula, para as duas. O que muda é o contexto — e é isso que
+> "A mesma regra, para as duas. O que muda é o contexto — e é isso que
 > permite uma regra só servir a todo mundo, em vez de uma linha por pessoa."
 
 ## 3. A condição é dado, não código · 60s
@@ -58,7 +58,7 @@ Aba **Políticas** → **editar** em `DonoMandaNoSeu`.
 
 ## 4. As duas perguntas que ninguém responde · 90s
 
-Aba **Consultas**, identidade **Ana**.
+Aba **Quem pode?**, identidade **Ana**.
 
 **Quem pode isto?** `LER · BUCKET` sobre `BUCKET/relatorios`.
 
@@ -82,31 +82,31 @@ Aba **Consultas**, identidade **Ana**.
 Aba **Recursos**: `BUCKET/folha` tem política **própria**, compartilhando com a
 Carla.
 
-Simulador, identidade **Carla**, `LER · BUCKET` sobre `BUCKET/folha` →
-**Permitido**, e a origem é `BUCKET/folha`.
+Perguntar, identidade **Carla**, `LER · BUCKET` sobre `BUCKET/folha` →
+**Pode**, e a origem é `BUCKET/folha`.
 
-Aba **Principais** → Carla → *política efetiva*: nada sobre a folha.
+Aba **Pessoas** → Carla → *Todas as regras que valem para Carla*: nada sobre a folha.
 
 > "O dono do objeto concedeu, sobre o objeto. A política da Carla não mudou —
 > ela nem sabe que isso aconteceu."
 
 ## 6. Assumir um papel · 50s
 
-Identidade **Carla**. Simulador: `LER · BUCKET` sobre `BUCKET/relatorios` →
-**Negado**.
+Identidade **Carla**. Perguntar: `LER · BUCKET` sobre `BUCKET/relatorios` →
+**Não pode**.
 
-Aba **Principais** → aba Papéis → **assumir como Carla**.
+Aba **Pessoas** → Papéis → **assumir como Carla**.
 
-- A faixa no topo muda de cor.
-- Mesma pergunta, agora como a sessão → **Permitido**.
-- No contexto: `principal:id` é o id **da sessão**, e `sessao:origem` é `carla`.
+- Aparece a faixa "Você está agindo como…" no topo.
+- Mesma pergunta, agora como a sessão → **Pode**.
+- Em *Quem pede*: a sessão, em nome de Carla.
 
 > "Ela não virou outra pessoa: ela está **exercendo** um papel. E repare que uma
 > regra do tipo 'o autor pode editar' deixa de valer aqui — porque quem está
 > agindo não é mais ela. É essa distinção que separa 'o professor é moderador'
 > de 'o professor pode passar a moderar quando precisar'."
 
-Clique em **largar sessão**.
+Clique em **Largar sessão**.
 
 ## 7. O fecho · 30s
 
@@ -132,7 +132,7 @@ que é vazia.
 ## Perguntas que provavelmente virão
 
 **"Isso não é só um CRUD de permissões?"** — Um CRUD responde "pode?". As duas
-consultas da aba Consultas não são respondíveis por uma tabela de permissões: a
+consultas da aba Quem pode? não são respondíveis por uma tabela de permissões: a
 segunda devolve um filtro derivado da política, não uma lista.
 
 **"Por que não usar uma tabela?"** — Uma tabela resolve bem a metade RBAC. O que

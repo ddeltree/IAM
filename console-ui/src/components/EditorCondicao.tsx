@@ -99,8 +99,8 @@ function NoDaArvore({
         {seletorDeTipo}
         <span className="text-muted-foreground text-sm">
           {no.tipo === 'sempre'
-            ? 'a cláusula vale sem restrição'
-            : 'a cláusula está desligada, mas continua escrita'}
+            ? 'a regra vale sempre, sem condição'
+            : 'a regra nunca vale (desligada, mas continua escrita)'}
         </span>
         {botaoRemover}
       </div>
@@ -278,7 +278,7 @@ export function JsonDaCondicao({ no }: { no: No }) {
   return (
     <pre className="bg-muted text-muted-foreground max-h-72 overflow-auto rounded-md p-3 text-xs">
       {documento === null
-        ? '// sem bloco de condição: a cláusula vale sempre'
+        ? '// sem condição: a regra vale sempre'
         : JSON.stringify(documento, null, 2)}
     </pre>
   )

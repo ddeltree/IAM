@@ -23,74 +23,94 @@ export default function Vocabulario() {
   const [tipo, setTipo] = useState('')
   const [semAlvo, setSemAlvo] = useState(false)
   const [erro, setErro] = useState('')
+  const [criando, setCriando] = useState(false)
 
   return (
     <>
       <Titulo
         titulo="Vocabulário"
-        explicacao={
-          <>
-            O núcleo não conhece nenhuma ação nem nenhum tipo de recurso — ele
-            compara nomes. Tudo o que estiver aqui foi digitado, e é isso que
-            faz este console servir a qualquer domínio.
-          </>
+        explicacao="As ações e os tipos de recurso deste console. Nada disto está no código: foi digitado aqui, e por isso o mesmo núcleo serve a qualquer domínio."
+        acao={
+          !criando && (
+            <Button size="sm" onClick={() => setCriando(true)}>
+              <Plus className="mr-1 h-3 w-3" /> nova ação
+            </Button>
+          )
         }
       />
 
       <div className="grid gap-8 lg:grid-cols-2">
         <section>
-          <h2 className="mb-3 font-semibold">Permissões declaradas</h2>
+          <h2 className="mb-3 font-semibold">Ações declaradas</h2>
 
-          <form
-            className="bg-card mb-4 flex flex-wrap items-end gap-3 rounded-lg border p-4"
-            onSubmit={async (e) => {
-              e.preventDefault()
-              setErro('')
-              if (!acao.trim() || !tipo.trim())
-                return setErro('Informe a ação e o tipo')
-              try {
-                await declararPermissao(
-                  acao.trim(),
-                  tipo.trim().toUpperCase(),
-                  semAlvo,
-                )
-                setAcao('')
-                await recarregar()
-              } catch (err) {
-                setErro(String(err instanceof Error ? err.message : err))
-              }
-            }}
-          >
-            <div className="grid gap-1">
-              <Label className="text-xs">Ação</Label>
-              <Input
-                className="h-8 w-44"
-                value={acao}
-                onChange={(e) => setAcao(e.target.value)}
-                placeholder="LER"
-              />
-            </div>
-            <div className="grid gap-1">
-              <Label className="text-xs">Sobre o tipo</Label>
-              <Input
-                className="h-8 w-44"
-                value={tipo}
-                onChange={(e) => setTipo(e.target.value)}
-                placeholder="BUCKET"
-              />
-            </div>
-            <label className="flex h-8 items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                checked={semAlvo}
-                onChange={(e) => setSemAlvo(e.target.checked)}
-              />
-              se pede sem alvo
-            </label>
-            <Button type="submit" size="sm">
-              <Plus className="mr-1 h-3 w-3" /> declarar
-            </Button>
-          </form>
+          {criando && (
+            <form
+              className="bg-card mb-4 flex flex-wrap items-end gap-3 rounded-lg border p-4"
+              onSubmit={async (e) => {
+                e.preventDefault()
+                setErro('')
+                if (!acao.trim() || !tipo.trim())
+                  return setErro('Informe a ação e o tipo')
+                try {
+                  await declararPermissao(
+                    acao.trim(),
+                    tipo.trim().toUpperCase(),
+                    semAlvo,
+                  )
+                  setAcao('')
+                  setCriando(false)
+                  await recarregar()
+                } catch (err) {
+                  setErro(String(err instanceof Error ? err.message : err))
+                }
+              }}
+            >
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor="nova-acao">
+                  Ação
+                </Label>
+                <Input
+                  id="nova-acao"
+                  autoFocus
+                  className="h-8 w-44"
+                  value={acao}
+                  onChange={(e) => setAcao(e.target.value)}
+                  placeholder="LER"
+                />
+              </div>
+              <div className="grid gap-1">
+                <Label className="text-xs" htmlFor="novo-tipo">
+                  Sobre o tipo
+                </Label>
+                <Input
+                  id="novo-tipo"
+                  className="h-8 w-44"
+                  value={tipo}
+                  onChange={(e) => setTipo(e.target.value)}
+                  placeholder="BUCKET"
+                />
+              </div>
+              <label className="flex h-8 items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={semAlvo}
+                  onChange={(e) => setSemAlvo(e.target.checked)}
+                />
+                não aponta um recurso (como criar)
+              </label>
+              <Button type="submit" size="sm">
+                declarar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setCriando(false)}
+              >
+                cancelar
+              </Button>
+            </form>
+          )}
           {erro && <p className="text-destructive mb-3 text-sm">{erro}</p>}
 
           <div className="space-y-1">
@@ -104,13 +124,14 @@ export default function Vocabulario() {
                 <code className="text-xs">{p.tipo}</code>
                 {cenario?.semAlvo.some((s) => s.rotulo === p.rotulo) && (
                   <span className="bg-muted rounded px-1.5 py-0.5 text-xs">
-                    sem alvo
+                    sem recurso
                   </span>
                 )}
                 <Button
                   size="icon"
                   variant="ghost"
                   className="ml-auto h-7 w-7"
+                  aria-label={`remover ${p.rotulo}`}
                   onClick={async () => {
                     await removerPermissao(p.acao, p.tipo)
                     await recarregar()
@@ -124,11 +145,10 @@ export default function Vocabulario() {
         </section>
 
         <section>
-          <h2 className="mb-1 font-semibold">Chaves de contexto</h2>
+          <h2 className="mb-1 font-semibold">O que as regras podem ler</h2>
           <p className="text-muted-foreground mb-3 text-sm">
-            O que uma condição pode ler. As de <code>recurso:</code> e as de
-            cada tipo aparecem sozinhas conforme você cria recursos com
-            atributos.
+            As chaves que uma condição pode comparar. Cada atributo de recurso
+            novo acrescenta as suas.
           </p>
           <div className="bg-card grid gap-1 rounded-lg border p-3">
             {chaves.map((chave) => (

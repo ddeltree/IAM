@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { apagarPolitica, salvarPolitica } from '@/lib/api'
 import { doDocumento, paraDocumento, SEMPRE, type No } from '@/lib/condicao'
@@ -6,6 +6,7 @@ import { useCenario } from '@/providers/CenarioProvider'
 import type { Politica, Statement } from '@/lib/types'
 import Titulo from './Titulo'
 import EditorCondicao, { JsonDaCondicao } from './EditorCondicao'
+import LinhaDeRegra from './LinhaDeRegra'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,13 +45,7 @@ export default function Politicas() {
     <>
       <Titulo
         titulo="Políticas"
-        explicacao={
-          <>
-            Uma política nomeada é anexável a vários principais — mudá-la muda o
-            acesso de todos de uma vez. É a diferença entre uma regra que
-            pertence a alguém e uma que existe por si.
-          </>
-        }
+        explicacao="Conjuntos de regras com nome. Anexada a uma pessoa ou a um grupo, a política dá as regras dela a todos eles."
         acao={
           <Button
             size="sm"
@@ -111,46 +106,30 @@ function Cartao({
 }) {
   return (
     <div className="bg-card rounded-lg border p-4">
-      <div className="flex items-center gap-2">
-        <strong>{politica.nome}</strong>
-        <span className="text-muted-foreground text-xs">
-          {politica.statements.length} cláusulas
+      <div className="flex flex-wrap items-center gap-2">
+        <strong className="text-base">{politica.nome}</strong>
+        <span className="text-muted-foreground text-sm">
+          {(politica.anexadaA?.length ?? 0) > 0
+            ? `anexada a ${politica.anexadaA!.join(', ')}`
+            : 'não anexada a ninguém'}
         </span>
-        {(politica.anexadaA?.length ?? 0) > 0 && (
-          <span className="text-muted-foreground text-xs">
-            · anexada a {politica.anexadaA!.join(', ')}
-          </span>
-        )}
         <div className="ml-auto flex gap-1">
           <Button size="sm" variant="outline" onClick={onEditar}>
             editar
           </Button>
-          <Button size="icon" variant="ghost" onClick={onApagar}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label={`apagar a política ${politica.nome}`}
+            onClick={onApagar}
+          >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
       <div className="mt-2 space-y-1">
         {politica.statements.map((s: Statement, i) => (
-          <div
-            key={i}
-            className="bg-muted/40 flex flex-wrap items-center gap-2 rounded px-2 py-1 text-xs"
-          >
-            <span
-              className={
-                'rounded px-1 font-mono ' +
-                (s.effect === 'ALLOW'
-                  ? 'bg-emerald-500/15 text-emerald-700'
-                  : 'bg-destructive/15 text-destructive')
-              }
-            >
-              {s.effect}
-            </span>
-            <code>{s.action}</code>
-            <span className="text-muted-foreground">sobre</span>
-            <code>{s.resource}</code>
-            <span className="text-muted-foreground ml-auto">{s.sid}</span>
-          </div>
+          <LinhaDeRegra key={i} regra={s} origem={s.sid} />
         ))}
       </div>
     </div>
@@ -170,12 +149,22 @@ function Editor({
   const [nome, setNome] = useState(inicial.nome)
   const [clausulas, setClausulas] = useState(inicial.clausulas)
   const [erro, setErro] = useState('')
+  const raiz = useRef<HTMLDivElement>(null)
+
+  // o editor abre no topo da lista: sem isto, "editar" num cartão de baixo
+  // parece não ter feito nada
+  useEffect(() => {
+    raiz.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
 
   const trocar = (i: number, parcial: Partial<Clausula>) =>
     setClausulas(clausulas.map((c, j) => (j === i ? { ...c, ...parcial } : c)))
 
   return (
-    <div className="bg-card mb-6 rounded-lg border-2 p-4">
+    <div
+      ref={raiz}
+      className="bg-card mb-6 scroll-mt-28 rounded-lg border-2 p-4"
+    >
       <div className="mb-4 grid gap-1">
         <Label>Nome da política</Label>
         <Input
@@ -202,14 +191,14 @@ function Editor({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ALLOW">ALLOW</SelectItem>
-                    <SelectItem value="DENY">DENY</SelectItem>
+                    <SelectItem value="ALLOW">permite</SelectItem>
+                    <SelectItem value="DENY">proíbe</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid gap-1">
-                <Label className="text-xs">Ação — aceita curinga</Label>
+                <Label className="text-xs">Ação (* vale todas)</Label>
                 <Input
                   list="acoes-conhecidas"
                   className="h-8 w-48"
@@ -220,7 +209,7 @@ function Editor({
               </div>
 
               <div className="grid gap-1">
-                <Label className="text-xs">Recurso — TIPO ou TIPO/id</Label>
+                <Label className="text-xs">Recurso (tipo, ou tipo/id)</Label>
                 <Input
                   list="recursos-conhecidos"
                   className="h-8 w-56"
@@ -231,7 +220,7 @@ function Editor({
               </div>
 
               <div className="grid gap-1">
-                <Label className="text-xs">Nome (sid), opcional</Label>
+                <Label className="text-xs">Nome da regra (opcional)</Label>
                 <Input
                   className="h-8 w-48"
                   value={c.sid}
@@ -292,7 +281,7 @@ function Editor({
           variant="outline"
           onClick={() => setClausulas([...clausulas, { ...NOVA }])}
         >
-          <Plus className="mr-1 h-3 w-3" /> cláusula
+          <Plus className="mr-1 h-3 w-3" /> regra
         </Button>
         <div className="ml-auto flex gap-2">
           <Button size="sm" variant="ghost" onClick={onCancelar}>

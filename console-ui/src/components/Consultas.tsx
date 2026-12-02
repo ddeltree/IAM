@@ -21,15 +21,8 @@ export default function Consultas() {
   return (
     <>
       <Titulo
-        titulo="Consultas"
-        explicacao={
-          <>
-            Um sistema de permissões comum responde "pode?". Estas duas são o
-            contrário: <strong>quem</strong> pode uma coisa, e{' '}
-            <strong>sobre o que</strong> alguém pode agir — esta última
-            devolvendo um filtro, e não uma lista.
-          </>
-        }
+        titulo="Quem pode?"
+        explicacao="As perguntas ao contrário: quem pode uma coisa, e sobre o que alguém pode agir."
       />
       <div className="grid gap-8 lg:grid-cols-2">
         <QuemPode />
@@ -60,14 +53,12 @@ function QuemPode() {
     <section className="bg-card rounded-lg border p-4">
       <h2 className="mb-1 font-semibold">Quem pode isto?</h2>
       <p className="text-muted-foreground mb-4 text-sm">
-        Percorre a política de todo mundo. A poda descarta quem cláusula nenhuma
-        alcança, e o motor confirma cada sobrevivente — errar a poda custa
-        desempenho, nunca acesso indevido.
+        Escolha uma ação e um recurso: aparece quem tem acesso.
       </p>
 
       <div className="mb-4 grid gap-3">
         <div className="grid gap-1">
-          <Label className="text-xs">Permissão</Label>
+          <Label className="text-xs">Ação</Label>
           <SeletorDePermissao valor={permissao} onChange={setPermissao} />
         </div>
         <div className="grid gap-1">
@@ -76,11 +67,11 @@ function QuemPode() {
             value={recurso || 'nenhum'}
             onValueChange={(v) => setRecurso(v === 'nenhum' ? '' : v)}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="sem alvo" />
+            <SelectTrigger aria-label="recurso">
+              <SelectValue placeholder="nenhum específico" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="nenhum">sem alvo</SelectItem>
+              <SelectItem value="nenhum">nenhum específico</SelectItem>
               {doTipo.map((r) => (
                 <SelectItem key={r.ref} value={r.ref}>
                   {r.ref}
@@ -136,8 +127,8 @@ function QuemPode() {
 
           <p className="text-muted-foreground border-t pt-2 text-xs">
             {data.podou
-              ? `a poda considerou ${data.avaliados} de ${data.conhecidos} principais`
-              : `sem poda possível: ${data.avaliados} principais avaliados`}
+              ? `O filtro deixou ${data.avaliados} de ${data.conhecidos} para o motor conferir; os outros nem tinham regra que alcançasse.`
+              : `O motor conferiu os ${data.avaliados}, um por um.`}
           </p>
         </div>
       )}
@@ -167,16 +158,13 @@ function OndePosso() {
     <section className="bg-card rounded-lg border p-4">
       <h2 className="mb-1 font-semibold">Sobre o que posso agir?</h2>
       <p className="text-muted-foreground mb-4 text-sm">
-        Não devolve uma lista: devolve o <strong>filtro</strong> que a política
-        produz. O mesmo filtro vira um predicado em memória ou uma cláusula{' '}
-        <code>WHERE</code> — e é essa simetria que permitiria a política valer
-        no banco sem mudar nada.
+        A resposta não é uma lista, é um <strong>filtro</strong>, que também
+        vira um <code>WHERE</code> no banco.
       </p>
 
       <div className="mb-4 grid gap-1">
         <Label className="text-xs">
-          Permissão · perguntando como{' '}
-          <strong>{identidade?.nome ?? '—'}</strong>
+          Ação · quem pergunta é <strong>{identidade?.nome ?? '—'}</strong>
         </Label>
         <SeletorDePermissao valor={permissao} onChange={setPermissao} />
       </div>
@@ -189,7 +177,7 @@ function OndePosso() {
         <div className="space-y-4">
           <div>
             <p className="mb-1 text-sm font-medium">
-              A restrição derivada da política
+              O filtro, tirado da política
             </p>
             <pre className="bg-muted overflow-auto rounded p-2 text-xs">
               {data.restricao}
@@ -197,9 +185,7 @@ function OndePosso() {
           </div>
 
           <div>
-            <p className="mb-1 text-sm font-medium">
-              A mesma restrição, em SQL
-            </p>
+            <p className="mb-1 text-sm font-medium">O mesmo filtro, em SQL</p>
             <pre className="bg-muted overflow-auto rounded p-2 text-xs">
               SELECT * FROM recurso WHERE {data.sql}
             </pre>
@@ -207,7 +193,7 @@ function OndePosso() {
 
           <div>
             <p className="mb-1 text-sm font-medium">
-              Os recursos que ela alcança ({data.recursos.length} de {total})
+              O que ele alcança ({data.recursos.length} de {total})
             </p>
             {data.recursos.length === 0 ? (
               <p className="text-muted-foreground text-sm">Nenhum.</p>
@@ -226,8 +212,8 @@ function OndePosso() {
             {data.candidatos.length !== data.recursos.length && (
               <p className="text-muted-foreground mt-2 text-xs">
                 O filtro deixou passar {data.candidatos.length}; o motor
-                confirmou {data.recursos.length}. É a regra funcionando: o
-                filtro escolhe candidatos, quem decide é o motor.
+                confirmou {data.recursos.length}. O filtro só escolhe
+                candidatos: quem decide é o motor.
               </p>
             )}
           </div>

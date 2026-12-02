@@ -10,7 +10,7 @@ export const passos = [
       <p>As ações e os tipos de recurso abaixo não estão no código: foram <b>digitados na tela</b>.
       O núcleo não sabe o que é um bucket; ele só compara nomes e avalia condições.</p>`,
     acao: (t) => t.aba('Vocabulário'),
-    destaque: (t) => t.blocoDoTitulo('Permissões declaradas'),
+    destaque: (t) => t.blocoDoTitulo('Ações declaradas'),
   },
   {
     ato: 0,
@@ -25,50 +25,47 @@ export const passos = [
   {
     ato: 1,
     titulo: 'Bruno pode escrever no bucket da Ana?',
-    texto: `<p>No <b>Simulador</b>, o Bruno pede <code>ESCREVER</code> sobre o bucket
+    texto: `<p>Em <b>Perguntar</b>, o Bruno pede para <code>ESCREVER</code> no bucket
       <code>relatorios</code>, que é da Ana.</p>
-      <p>A resposta: <b>Negado</b>. Mas um "não" sozinho não ajuda ninguém a corrigir a política.</p>`,
+      <p>A resposta: <b>não pode</b>. Mas um "não" sozinho não ajuda ninguém a corrigir a política.</p>`,
     acao: async (t) => {
       await t.identidade('Bruno')
-      await t.aba('Simulador')
+      await t.aba('Perguntar')
       await t.escolher(t.main.getByRole('combobox').nth(0), 'ESCREVER · BUCKET')
       await t.escolher(t.main.getByRole('combobox').nth(1), 'BUCKET/relatorios')
-      await t.main.getByText('Negado', { exact: true }).waitFor()
+      await t.main.getByText('Não pode', { exact: true }).waitFor()
     },
-    destaque: (t) => t.main.getByText('Negado', { exact: true }).locator('xpath=../..'),
+    destaque: (t) => t.main.getByText('Não pode', { exact: true }).locator('xpath=../..'),
   },
   {
     ato: 1,
     titulo: 'Existe uma regra, e ela não passou',
-    texto: `<p>Uma cláusula fala sobre escrever: <code>oDonoPodeTudo</code>, que o Bruno herda do
+    texto: `<p>Uma regra fala sobre escrever: <code>oDonoPodeTudo</code>, que o Bruno herda do
       grupo <b>Escritores</b>. Ela alcança este bucket, mas a <b>condição não passou</b>.</p>
-      <p>Sem nenhuma regra que conceda, vale a <b>negação padrão</b>.</p>`,
+      <p>Sem nenhuma regra que permita, a resposta padrão é <b>não</b>.</p>`,
     destaque: (t) =>
-      t.blocoDoTitulo('Cláusulas consideradas').getByText('condição não passou').locator('xpath=../..'),
+      t.main.getByText('condição não passou', { exact: true }).locator('xpath=../..'),
   },
   {
     ato: 1,
     titulo: 'O que a condição comparou',
-    texto: `<p>A condição é <code>recurso:dono = \${principal:id}</code>: "o dono do recurso é quem
-      está pedindo".</p><p>O motor mostra os valores: <code>recurso:dono = ana</code> contra
-      <code>principal:id = bruno</code>. Não bateu.</p>`,
-    destaque: (t) =>
-      t.blocoDoTitulo('Contexto resolvido')
-        .getByRole('row')
-        .filter({ hasText: /^(principal:id|recurso:dono)/ }),
+    texto: `<p>A condição diz: "o dono do recurso é quem está pedindo"
+      (<code>recurso:dono = \${principal:id}</code>).</p>
+      <p>O motor mostra os valores que comparou: dono <b>ana</b>, quem pede <b>bruno</b>.
+      Não bateu.</p>`,
+    destaque: (t) => t.main.getByText('O que a condição comparou').locator('xpath=..'),
   },
   {
     ato: 1,
     titulo: 'A mesma pergunta, feita pela Ana',
-    texto: `<p>Mesma regra, outra pessoa: agora <b>Permitido</b>, e a mesma cláusula aparece
+    texto: `<p>Mesma regra, outra pessoa: agora <b>pode</b>, e a mesma regra aparece
       marcada como a que <b>decidiu</b>.</p>
       <p>Uma regra só serve a todo mundo: o que muda é o contexto de quem pede.</p>`,
     acao: async (t) => {
       await t.identidade('Ana')
-      await t.main.getByText('Permitido', { exact: true }).waitFor()
+      await t.main.getByText('Pode', { exact: true }).waitFor()
     },
-    destaque: (t) =>
-      t.blocoDoTitulo('Cláusulas consideradas').getByText('decidiu').locator('xpath=../..'),
+    destaque: (t) => t.main.getByText('decidiu', { exact: true }).locator('xpath=../..'),
   },
 
   // ── Ato 2 · a condição é dado (HU-04, HU-14) ─────────────────────
@@ -76,7 +73,7 @@ export const passos = [
     ato: 2,
     titulo: 'A regra não é um if: é um documento',
     texto: `<p>Em <b>Políticas</b>, abrimos a política <code>DonoMandaNoSeu</code>, de onde veio
-      a cláusula que acabamos de ver.</p>
+      a regra que acabamos de ver.</p>
       <p>A condição está montada como uma <b>árvore</b>: chave <code>recurso:dono</code>,
       operador, valor <code>\${principal:id}</code>. Ninguém escreveu código para isso.</p>`,
     acao: async (t) => {
@@ -105,10 +102,10 @@ export const passos = [
   {
     ato: 3,
     titulo: 'Quem pode ler o bucket relatorios?',
-    texto: `<p>Em <b>Consultas</b>, a pergunta vira do avesso: não "a Ana pode?", mas
+    texto: `<p>Em <b>Quem pode?</b>, a pergunta vira do avesso: não "a Ana pode?", mas
       <b>"quem pode?"</b>.</p><p>Agora, só a <b>Ana</b>, a dona.</p>`,
     acao: async (t) => {
-      await t.aba('Consultas')
+      await t.aba('Quem pode?')
       const secao = t.secao('Quem pode isto?')
       await t.escolher(secao.getByRole('combobox').nth(0), 'LER · BUCKET')
       await t.escolher(secao.getByRole('combobox').nth(1), 'BUCKET/relatorios')
@@ -134,7 +131,7 @@ export const passos = [
     acao: async (t) => {
       const secao = t.secao('Sobre o que posso agir?')
       await t.escolher(secao.getByRole('combobox').nth(0), 'ESCREVER · BUCKET')
-      await secao.getByText('A mesma restrição, em SQL').waitFor()
+      await secao.getByText('O mesmo filtro, em SQL').waitFor()
     },
     destaque: (t) => t.secao('Sobre o que posso agir?').locator('pre'),
   },
@@ -145,7 +142,7 @@ export const passos = [
       nomes e avalia condições.</p>
       <p>Por isso o mesmo <b>IAM Core</b> roda também dentro da sala de aula, o classroom, sem que
       uma aplicação saiba da outra.</p>`,
-    destaque: (t) => t.secao('Sobre o que posso agir?').getByText(/Os recursos que ela alcança/).locator('xpath=..'),
+    destaque: (t) => t.secao('Sobre o que posso agir?').getByText(/O que ele alcança/).locator('xpath=..'),
   },
 
   // ── Ato 4 · bônus: política no recurso (HU-07) ───────────────────
@@ -156,32 +153,32 @@ export const passos = [
       <b>própria</b>: concede leitura à Carla.</p>
       <p>Quem concede é o dono do objeto, sobre o objeto. Como no S3 da AWS.</p>`,
     acao: (t) => t.aba('Recursos'),
-    destaque: (t) => t.main.getByText(/política do próprio recurso/).locator('xpath=..'),
+    destaque: (t) => t.main.getByText(/Política do próprio recurso/).locator('xpath=..'),
   },
   {
     ato: 4,
     titulo: 'A Carla lê a folha',
-    texto: `<p>No Simulador: <b>Permitido</b>, e a origem da concessão é o próprio recurso,
+    texto: `<p>Em Perguntar: <b>pode</b>, e quem permite é a regra do próprio recurso,
       <code>BUCKET/folha</code>.</p>`,
     acao: async (t) => {
       await t.identidade('Carla')
-      await t.aba('Simulador')
+      await t.aba('Perguntar')
       await t.escolher(t.main.getByRole('combobox').nth(0), 'LER · BUCKET')
       await t.escolher(t.main.getByRole('combobox').nth(1), 'BUCKET/folha')
-      await t.main.getByText('Permitido', { exact: true }).waitFor()
+      await t.main.getByText('Pode', { exact: true }).waitFor()
     },
-    destaque: (t) => t.main.getByText('Permitido', { exact: true }).locator('xpath=../..'),
+    destaque: (t) => t.main.getByText('Pode', { exact: true }).locator('xpath=../..'),
   },
   {
     ato: 4,
     titulo: 'A política da Carla não mudou',
-    texto: `<p>Em <b>Principais</b>, a política efetiva da Carla não diz nada sobre a folha.
-      Ela nem sabe que recebeu acesso: a regra mora no recurso.</p>`,
+    texto: `<p>Em <b>Pessoas</b>, as regras que valem para a Carla não dizem nada sobre a
+      folha. Ela nem sabe que recebeu acesso: a regra mora no recurso.</p>`,
     acao: async (t) => {
-      await t.aba('Principais')
-      await t.clicar(cartaoDaCarla(t).locator('summary'))
+      await t.aba('Pessoas')
+      await t.clicar(regrasDaCarla(t).locator('summary'))
     },
-    destaque: (t) => cartaoDaCarla(t).locator('details'),
+    destaque: (t) => regrasDaCarla(t),
   },
 
   // ── Ato 5 · bônus: assumir um papel (HU-08) ──────────────────────
@@ -189,47 +186,43 @@ export const passos = [
     ato: 5,
     titulo: 'A Carla não lê o relatorios',
     texto: `<p>O bucket <code>relatorios</code> é da Ana e não é público: para a Carla,
-      <b>Negado</b>.</p>`,
+      <b>não pode</b>.</p>`,
     acao: async (t) => {
       await t.identidade('Carla')
-      await t.aba('Simulador')
+      await t.aba('Perguntar')
       await t.escolher(t.main.getByRole('combobox').nth(0), 'LER · BUCKET')
       await t.escolher(t.main.getByRole('combobox').nth(1), 'BUCKET/relatorios')
-      await t.main.getByText('Negado', { exact: true }).waitFor()
+      await t.main.getByText('Não pode', { exact: true }).waitFor()
     },
-    destaque: (t) => t.main.getByText('Negado', { exact: true }).locator('xpath=../..'),
+    destaque: (t) => t.main.getByText('Não pode', { exact: true }).locator('xpath=../..'),
   },
   {
     ato: 5,
     titulo: 'Ela assume o papel de Auditor',
-    texto: `<p>Em <b>Principais → Papéis</b>, a Carla assume o papel <b>Auditor</b>. Quem pode
+    texto: `<p>Em <b>Pessoas → Papéis</b>, a Carla assume o papel <b>Auditor</b>. Quem pode
       assumi-lo diz a política de confiança do papel: membros do grupo Leitores.</p>
       <p>A faixa no topo mostra que agora quem age é uma <b>sessão</b>.</p>`,
     acao: async (t) => {
-      await t.aba('Principais')
+      await t.aba('Pessoas')
       await t.clicar(t.main.getByRole('button', { name: 'Papéis', exact: true }))
       await t.clicar(t.main.getByRole('button', { name: 'assumir como Carla' }))
-      await t.page.getByText('Você está exercendo o papel').waitFor()
+      await t.page.getByText('Você está agindo como').waitFor()
     },
-    destaque: (t) => t.page.getByText('Você está exercendo o papel').locator('xpath=..'),
+    destaque: (t) => t.page.getByText('Você está agindo como').locator('xpath=..'),
   },
   {
     ato: 5,
     titulo: 'A mesma pergunta, agora como sessão',
-    texto: `<p><b>Permitido</b>: a concessão veio do papel.</p>
-      <p>Ela não virou outra pessoa. <code>principal:id</code> agora é o id da <b>sessão</b>, e
-      <code>sessao:origem</code> guarda quem está por trás. Por isso uma regra "o autor pode
-      editar" deixa de valer sob um papel.</p>`,
+    texto: `<p><b>Pode</b>: quem permite é o papel.</p>
+      <p>Ela não virou outra pessoa: quem pede agora é uma <b>sessão</b>, em nome da Carla.
+      Por isso uma regra "o autor pode editar" deixa de valer sob um papel.</p>`,
     acao: async (t) => {
-      await t.aba('Simulador')
+      await t.aba('Perguntar')
       await t.escolher(t.main.getByRole('combobox').nth(0), 'LER · BUCKET')
       await t.escolher(t.main.getByRole('combobox').nth(1), 'BUCKET/relatorios')
-      await t.main.getByText('Permitido', { exact: true }).waitFor()
+      await t.main.getByText('Pode', { exact: true }).waitFor()
     },
-    destaque: (t) =>
-      t.blocoDoTitulo('Contexto resolvido')
-        .getByRole('row')
-        .filter({ hasText: /^(principal:id|sessao:origem)/ }),
+    destaque: (t) => t.main.getByText(/^Quem pede:/),
   },
   {
     ato: 5,
@@ -241,7 +234,7 @@ export const passos = [
   },
 ]
 
-// o cartão da Carla em Principais: o nome também aparece no topo, então busca dentro do main
-function cartaoDaCarla(t) {
-  return t.main.getByText('Carla', { exact: true }).locator('xpath=ancestor::div[.//summary][1]')
+// as regras que valem para a Carla, em Pessoas: o bloco que se abre no cartão dela
+function regrasDaCarla(t) {
+  return t.main.locator('details').filter({ hasText: 'valem para Carla' })
 }

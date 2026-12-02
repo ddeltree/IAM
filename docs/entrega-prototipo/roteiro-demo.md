@@ -47,13 +47,13 @@ Na tela: **Reiniciar cenário**.
 
 ### 1. Uma decisão, e por que ela foi tomada · 75s · HU-01, HU-09
 
-**Simulador**, identidade **Bruno**, `ESCREVER · BUCKET` sobre `BUCKET/relatorios` →
-**Negado**.
+**Perguntar**, identidade **Bruno**: "Bruno pode `ESCREVER · BUCKET` em `BUCKET/relatorios`?" →
+**Não pode**.
 
-- Uma cláusula fala sobre escrever, vinda do grupo Escritores, e diz *condição não passou*.
-- No contexto resolvido: `recurso:dono = [ana]` contra `principal:id = [bruno]`.
+- Em **Por quê**, uma regra fala sobre escrever, vinda do grupo Escritores, e diz *condição não passou*.
+- Logo abaixo, *O que a condição comparou*: `recurso:dono ana` = `principal:id bruno`.
 
-Troque para **Ana**, mesma pergunta → **Permitido**. A mesma cláusula agora aparece como
+Troque para **Ana**, mesma pergunta → **Pode**. A mesma regra agora aparece como
 *decidiu*.
 
 > "A mesma regra serve às duas. O que muda é o contexto, e é por isso que basta uma
@@ -72,7 +72,7 @@ Troque para **Ana**, mesma pergunta → **Permitido**. A mesma cláusula agora a
 
 ### 3. As perguntas ao contrário · 65s · HU-10, HU-11
 
-**Consultas**, identidade **Ana**.
+**Quem pode?**, identidade **Ana**.
 
 - **Quem pode** `LER · BUCKET` sobre `BUCKET/relatorios`: agora, **Ana**. Assumindo um
   papel, **Auditor → Ana, Bruno, Carla**. As duas respostas vêm separadas de propósito.
