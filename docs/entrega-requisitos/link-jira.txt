@@ -1,0 +1,1 @@
+jira: https://ufal-arapiraca.atlassian.net/?continue=https%3A%2F%2Fufal-arapiraca.atlassian.net%2Fwelcome%2Fsoftware%3FprojectId%3D10000&atlOrigin=eyJpIjoiYjY0NWQxM2E2MGMxNGIyYjliMDE1MTlhM2M0ZTYxMzEiLCJwIjoiamlyYS1zb2Z0d2FyZSJ9
