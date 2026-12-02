@@ -6,12 +6,12 @@ O IAM Core é uma biblioteca Java de autorização, inspirada no IAM da AWS, emb
 
 ## 1. Ferramentas, planos e limites
 
-**Claude Code** (modelos Claude Opus 5 e 5.5), agente que trabalha sobre o repositório, na implementação, nos testes, nas mensagens de commit, no pacote de contexto e nos slides. **Claude** no chat, para as duas propostas de arquitetura. Plano **pago**. Nenhum limite de uso atrapalhou. O limite que pesou foi outro: os prompts não foram guardados, e o registro teve de ser reconstruído a partir dos commits.
+**Claude Code** (modelos Claude Opus 5 e 5.5), agente que trabalha sobre o repositório: implementação, testes, mensagens de commit, as duas propostas de arquitetura, o pacote de contexto e os slides. Plano **pago**. Nenhum limite de uso atrapalhou. O limite que pesou foi outro: os prompts das sessões de agosto e setembro não foram guardados, e essa parte do registro teve de ser reconstruída a partir dos commits.
 
 ## 2. Critérios que a IA seguiu sozinha e os que precisaram ser pedidos
 
 - **Sozinha:** escreveu os testes junto com cada capacidade; explicou o porquê de cada mudança no corpo do commit; manteve o núcleo sem dependências depois que isso virou regra do módulo.
-- **Só com pedido explícito:** testar **todos** os casos de uma regra. Pedido um teste que "varresse a matriz inteira" de operadores, ela escreveu um caso (`Igual`) e o chamou de matriz inteira.
+- **Só com pedido explícito:** testar **todos** os casos de uma regra. O teste que dizia varrer "a matriz inteira" de operadores cobria um caso só (`Igual`); depois do erro 1, a cobertura completa virou regra no `CLAUDE.md`.
 
 ## 3. Três erros da IA, e como os percebemos
 
@@ -38,6 +38,7 @@ Contando como nosso só o tamanho que o núcleo tinha ao fim da refatoração, f
 ## 6. O que faríamos diferente
 
 - **Guardar os prompts desde o primeiro dia**, para o registro não precisar ser reconstruído.
+- **Medir a autoria pela origem do código, e não pelo `git blame`**: a primeira estimativa dava ~92% do núcleo à IA, porque a refatoração reescreve as linhas.
 - **Escrever o guia de código e ligar o linter antes do código.** O Checkstyle, ligado no fim, pegou dois métodos prontos.
 - **Pedir o teste de invariante já completo** ("um caso por operador do registro"), em vez de descobrir na auditoria que ele testava um só.
 - **Pedidos menores**, uma capacidade por vez. Alguns commits juntaram várias, o que dificultou revisar e rastrear onde um erro entrou.

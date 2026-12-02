@@ -6,7 +6,7 @@
 |---|---|---|
 | Claude Code, modelo Claude Opus 5 | implementação, testes, mensagens de commit, revisão | pago; nenhum limite atrapalhou |
 | Claude Code, modelo Claude Opus 5.5 | pacote de contexto, linter, slides e esta retrospectiva (nov. e dez. de 2026) | pago; nenhum limite atrapalhou |
-| Claude (Anthropic) | as duas propostas de arquitetura, em [`entrega-arquitetura/prompts.md`](entrega-arquitetura/prompts.md) | idem |
+| Claude Code, modelo Claude Opus 5 | as duas propostas de arquitetura, em [`entrega-arquitetura/prompts.md`](entrega-arquitetura/prompts.md) | pago |
 
 ## Como usamos
 
@@ -33,10 +33,11 @@ que explique o porquê). O exemplo completo está em
 
 ## Registro de interações
 
-No formato do apêndice do enunciado, uma linha por entrega relevante. As linhas foram
-reconstruídas do histórico do git: a data e o resultado vêm dos commits. Os prompts
-originais das sessões não foram guardados, então a coluna de prompt resume a tarefa pedida,
-e os ajustes manuais listados são só os que o histórico ou esta conversa registram.
+No formato do apêndice do enunciado, uma linha por entrega relevante. As linhas até
+setembro foram reconstruídas do git (data e resultado vêm dos commits): os prompts daquelas
+sessões não foram guardados, então a coluna resume a tarefa pedida, e os ajustes manuais
+são só os que o histórico registra. As linhas de novembro e dezembro vêm da sessão desta
+entrega, cujos prompts estão guardados; alguns aparecem literalmente logo abaixo.
 
 | Data | Ferramenta (plano) | Etapa | Prompt (resumo) | Resultado e verificação | Ajustes manuais |
 |---|---|---|---|---|---|
@@ -47,14 +48,33 @@ e os ajustes manuais listados são só os que o histórico ou esta conversa regi
 | 29/08 | Claude Code (pago) | 5. Backend | condição como árvore; decisão explicada; política como documento | testes novos por capacidade (`423a666`, `e169777`, `14b1328`) | não registrado |
 | 29/08 | Claude Code (pago) | 5. Backend | "quem pode isto?" e "sobre o que posso agir?", com saída em SQL | testes de consulta; aqui entrou o erro 1 (`02a2d3c`, `5604d3f`) | não registrado |
 | 29/08 | Claude Code (pago) | 5. Backend | permissões efetivas por recurso | revelou o erro 3, corrigido no mesmo dia (`f388a25`, `2f6c2b8`) | não registrado |
-| 04/09 | Claude Code (pago) | 1. Pacote de contexto | núcleo como módulo sem dependências; contrato de integração na `spi` | `mvn dependency:tree` só com o JUnit (`2cddafc`, `29882d1`) | não registrado |
+| 04/09 | Claude Code (pago) | 5. Backend | núcleo como módulo sem dependências; contrato de integração na `spi` | `mvn dependency:tree` só com o JUnit (`2cddafc`, `29882d1`) | não registrado |
 | 04/09 | Claude Code (pago) | 5. Backend | padrões e curingas, catálogo, operadores de número e tempo, papéis e sessões, política no recurso | `ConsultabilidadeTest` criado; aqui entrou o erro 2 (`7dcbc45` a `35a517b`) | não registrado |
 | 05/09 | Claude Code (pago) | 5 e 6. Console | segunda aplicação, com vocabulário criado na tela, e a explicação do "por que não?" | `ConsoleTest` verde (`6ffdabc`, `7e4063e`, `bb28321`) | não registrado |
 | 11/09 | sem coautoria declarada | Revisão | auditoria dos testes de invariante | erros 1, 2 e 4 corrigidos; regra do teste completo no `CLAUDE.md` (`9b57c81`) | o commit inteiro |
-| 21/10 | Claude (pago) | Arquitetura | propor duas arquiteturas, sem recomendar uma | duas propostas comparadas por atributo de qualidade | o grupo escolheu e escreveu a ADR-001 |
-| 24/11 | Claude Code (pago) | 3. Guia de código | Checkstyle com limites de tamanho e complexidade | 2 métodos estouraram e foram divididos; 174 testes verdes | o grupo fixou os limites |
-| 24/11 | Claude Code (pago) | 1. Pacote de contexto | ADRs, contrato da biblioteca e este registro | ADRs e contrato conferidos contra o código | o grupo corrigiu a medida de autoria: o `git blame` creditava à IA código nosso só refatorado |
+| 21/10 | Claude Code (pago) | Arquitetura | propor duas arquiteturas, sem recomendar uma | duas propostas comparadas por atributo de qualidade | o grupo escolheu e escreveu a ADR-001 |
+| 24/11 (commit em 02/12) | Claude Code (pago) | 3. Guia de código | Checkstyle com limites de tamanho e complexidade | 2 métodos estouraram e foram divididos; 174 testes verdes | o grupo fixou os limites |
+| 24/11 (commit em 02/12) | Claude Code (pago) | 1. Pacote de contexto | ADRs, contrato da biblioteca e este registro | ADRs e contrato conferidos contra o código | o grupo corrigiu a medida de autoria: o `git blame` creditava à IA código nosso só refatorado |
 | 24/11 a 02/12 | Claude Code (pago) | Demonstração | slides no modelo da disciplina, a partir do deck de arquitetura | respostas da API conferidas no console rodando | o grupo cortou o deploy, devolveu as histórias e o C4 e reordenou os slides |
+| 02/12 | Claude Code (pago) | Retrospectiva | avaliar a entrega contra os critérios do enunciado, sem mudar nada | um agente separado estimou a nota e apontou lacunas e contradições | o grupo escolheu o que corrigir |
+
+### Prompts desta entrega, como foram escritos
+
+Pedidos curtos, dentro de uma sessão em que a ferramenta já tinha lido o `CLAUDE.md`, o
+README do núcleo e o modelo de slides da disciplina:
+
+> Tenho uma apresentação e preciso adaptar o código / exemplos a ela. Quero discutir o que
+> fazer e como proceder
+
+> eu sei, mas eu escrevi boa parte do projeto sem IA. Parte dele foi refatorado de quando eu
+> só tinha o classroom. Você deveria verificar melhor do que só usar o git blame
+
+Esse segundo corrigiu a medida de autoria: a primeira estimativa, pelo `git blame`, dava
+~92% do núcleo à IA.
+
+> depois verifica se a ordem dos slides tá correta, porque o c4 código está depois de
+> pacote de contexto e guia de prompts. a ordem dos slides precisa fazer sentido na
+> apresentação
 
 
 Boa parte do trabalho com a IA foi **refatorar código escrito sem ela**. Refatorar
@@ -63,7 +83,7 @@ jeitos, em 24/11/2026, e cada um tem um ponto cego:
 
 | Medida | Resultado | O que ela não vê |
 |---|---|---|
-| Commits com `Co-Authored-By: Claude` | 33 de 68. O primeiro é de 27/08/2026 | o que foi escrito à mão dentro de uma sessão com a IA |
+| Commits com `Co-Authored-By: Claude` | 33 de 68 até 11/09/2026, o primeiro em 27/08. Os 6 commits desta entrega (02/12) também têm | o que foi escrito à mão dentro de uma sessão com a IA |
 | Última versão de cada linha, seguindo movimentações entre arquivos (`git blame -w -M -C -C -C`) | `iam-core`: 94% em commits com IA · backend do classroom: 48% sem IA · frontend do classroom: 35% sem IA | a lógica original de uma linha que a refatoração reescreveu |
 | Primeiro commit em que aparece cada classe do `iam-core` | **9 de 59 nasceram sem IA**, e são justamente o modelo de domínio: `User`, `Group`, `Permission`, `PermissionHolder`, `MembershipManager`, `Action`, `Resource`, `ResourceType`, `PermissionCondition` | um conceito que mudou de nome no caminho |
 

@@ -785,7 +785,7 @@ Testes: 59 no núcleo, 174 contando as duas aplicações. Os mais importantes ve
 
 ### Ferramentas
 
-<p style="font-size: 18.5px"><strong>Claude Code</strong>, com Claude Opus 5, na implementação, nos testes e nas mensagens de commit. <strong>Claude</strong> nas propostas de arquitetura.</p>
+<p style="font-size: 18.5px"><strong>Claude Code</strong>, com Claude Opus 5 e 5.5: implementação, testes, mensagens de commit, propostas de arquitetura, documentação e estes slides.</p>
 
 </div>
 <div class="cartao">

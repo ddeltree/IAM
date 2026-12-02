@@ -52,7 +52,7 @@ Os limites mudam só por decisão do grupo, dita na mensagem do commit.
 | ↳ documento | `poo.iam.document` | política ↔ `Map`/`List`/`String`, sem biblioteca de JSON |
 | ↳ contrato | `poo.iam.spi` | interfaces que a aplicação implementa |
 | Adaptadores | `poo.classroom.iam`, `poo.console` | implementam a `spi` e montam o `Iam` |
-| Rotas | `poo.api`, `poo.console.api` | validam a entrada, pedem permissão (`Utils.hasPermissionOrThrow` no classroom) e respondem |
+| Rotas | `poo.api`, `poo.console.api` | pedem permissão (`Utils.hasPermissionOrThrow` no classroom) e respondem. Rota nova valida a entrada como o console faz (corpo vazio vira 400); as rotas antigas do classroom ainda não validam |
 
 Uma capacidade nova do núcleo entra no núcleo, com teste no núcleo; a aplicação só a usa.
 
@@ -63,7 +63,7 @@ Uma capacidade nova do núcleo entra no núcleo, com teste no núcleo; a aplica�
   `ondePosso`). Teste se chama pela regra que sustenta (`aPodaEAVarreduraConcordamEmTodoOperador`).
 - **Erros.** O núcleo lança `IllegalArgumentException` ou `IllegalStateException` com uma
   mensagem que diz o que veio. Acesso negado é uma `Decisao`, não exceção; quem vira 403 é
-  a rota. O `sid` da cláusula que negou fica fora da resposta ao usuário final.
+  a rota. O 403 não diz qual cláusula negou; quem quer o porquê pede a explicação (`explicar=true`), que existe para demonstrar o motor.
 - **Comentários.** Dizem o porquê que o código não mostra. API pública do núcleo tem
   Javadoc; [`docs/contrato-da-lib.md`](docs/contrato-da-lib.md) acompanha a mudança.
 - **Testes.** Toda capacidade entra junto com os seus testes, e `cd backend && mvn test`
