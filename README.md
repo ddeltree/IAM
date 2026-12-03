@@ -92,7 +92,8 @@ cd ../console-ui && pnpm install && pnpm dev
 
 Abra <http://localhost:5174>. Ele sobe com um cenário pronto — um serviço de
 arquivos com usuárias, grupos, políticas e um papel — escolhido para exercitar
-cada capacidade do núcleo de uma vez.
+cada capacidade do núcleo de uma vez. A primeira aba, **Mapa**, mostra esse cenário
+num desenho: quem é membro de quê, e de que políticas cada um herda as regras.
 
 ### O classroom
 

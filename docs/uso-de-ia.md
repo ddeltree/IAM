@@ -57,6 +57,9 @@ entrega, cujos prompts estão guardados; alguns aparecem literalmente logo abaix
 | 24/11 (commit em 02/12) | Claude Code (pago) | 1. Pacote de contexto | ADRs, contrato da biblioteca e este registro | ADRs e contrato conferidos contra o código | o grupo corrigiu a medida de autoria: o `git blame` creditava à IA código nosso só refatorado |
 | 24/11 a 02/12 | Claude Code (pago) | Demonstração | slides no modelo da disciplina, a partir do deck de arquitetura | respostas da API conferidas no console rodando | o grupo cortou o deploy, devolveu as histórias e o C4 e reordenou os slides |
 | 02/12 | Claude Code (pago) | Retrospectiva | avaliar a entrega contra os critérios do enunciado, sem mudar nada | um agente separado estimou a nota e apontou lacunas e contradições | o grupo escolheu o que corrigir |
+| 02/12 | Claude Code (pago) | Demonstração | tour guiado do console em Playwright, que o apresentador avança pelo teclado | o modo `TOUR_AUTO=1` roda cada passo sem janela e falha se um elemento não aparecer (`5886ae3`) | a ideia do tour e a divisão da fala são do grupo |
+| 02/12 | Claude Code (pago) | 6. Console | simplificar a interface do console, que o grupo achou confusa | tour verde, lint e tipos sem erro, telas revisadas por captura (`c64763c`) | o grupo pediu a mudança e escolheu simplificar no lugar, sem reescrever |
+| 02/12 | Claude Code (pago) | 6. Console | aba Mapa: pessoas, grupos e políticas num diagrama | lógica do grafo conferida com asserts; tour verde (`525b050`). A IA introduziu um erro de classe CSS que só apareceu na captura, e corrigiu | a ideia do diagrama de herança é do grupo |
 
 ### Prompts desta entrega, como foram escritos
 
