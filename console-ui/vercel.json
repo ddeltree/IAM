@@ -1,0 +1,15 @@
+{
+  "installCommand": "npx -y pnpm@12.25.1 install --frozen-lockfile",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:caminho*",
+      "destination": "https://iam-console.onrender.com/:caminho*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

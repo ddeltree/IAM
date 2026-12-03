@@ -1,0 +1,10 @@
+# Blueprint do Render: só o backend do console. O núcleo não se publica; ele
+# vai dentro deste serviço, como iria dentro de qualquer aplicação.
+services:
+  - type: web
+    name: iam-console
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health

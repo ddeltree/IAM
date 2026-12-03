@@ -27,7 +27,9 @@ import poo.console.api.VocabularioController;
 public class Main {
 
   public static void main(String[] args) {
-    createApp().start(7001);
+    // o Render diz a porta em PORT; localmente, a 7001 de sempre
+    var porta = System.getenv("PORT");
+    createApp().start(porta == null ? 7001 : Integer.parseInt(porta));
   }
 
   public static Javalin createApp() {
@@ -41,6 +43,7 @@ public class Main {
     app.exception(ClassCastException.class,
         (e, ctx) -> ctx.status(400).result("Formato inesperado no corpo da requisição"));
 
+    app.get("/health", ctx -> ctx.result("ok"));
     CenarioController.register(app);
     PrincipaisController.register(app);
     PoliticasController.register(app);
