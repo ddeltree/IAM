@@ -6,11 +6,11 @@ responder só com as notas de fala**. Pergunta técnica de arquitetura é sempre
 | Ordem | Bloco | Slides | Tempo | Quem |
 |---|---|---|---|---|
 | 1 | O sistema: problema, exemplo Ana/Pedro, histórias | 1–5 | 2 min | Davi Aloízio |
-| 2 | Arquitetura: ADRs e C4 | 6–10 | 3 min | José Davi |
-| 3 | A API e a demonstração (tour guiado) | 11–12 | 4 min | José Davi |
-| 4 | Como construímos com IA: contexto, guia, qualidade, uso | 13–16 | 3 min | Wellington |
-| 5 | Os erros da IA | 17 | 2 min | Davi Aloízio |
-| 6 | Encerramento e perguntas | 18 | 1 min | José Davi |
+| 2 | Arquitetura: ADRs e C4 | 6–10 | 2,5 min | José Davi |
+| 3 | Tutorial de uso da biblioteca e as funcionalidades no console (tour guiado) | 11–14 | 5 min | José Davi |
+| 4 | Como construímos com IA: contexto, guia, qualidade, uso | 15–18 | 2,5 min | Wellington |
+| 5 | Os erros da IA | 19 | 2 min | Davi Aloízio |
+| 6 | Encerramento e perguntas | 20 | 1 min | José Davi |
 
 As notas de fala estão no [`slides.md`](slides.md), abaixo de cada slide, e no modo
 apresentador do [`slides.html`](slides.html) (abra no navegador e aperte **P**).
@@ -22,7 +22,7 @@ estrago, cada um tem uma frase de passagem.
 
 ## Davi Aloízio · o produto, e onde a IA errou nele
 
-**Slides 1, 3, 4, 5 e 17.** Leia as notas de fala desses slides. O slide 4 (Ana e Pedro) é o
+**Slides 1, 3, 4, 5 e 19.** Leia as notas de fala desses slides. O slide 4 (Ana e Pedro) é o
 coração: se você entender ele, entende o resto do seu bloco.
 
 **Em uma frase:** a biblioteca decide se alguém pode fazer algo, e consegue explicar a
@@ -43,7 +43,7 @@ decisão e responder ao contrário ("quem pode isto?").
 
 ## Wellington · como construímos com IA
 
-**Slides 13 a 16.** Leia as notas de fala desses slides e dê uma olhada no
+**Slides 15 a 18.** Leia as notas de fala desses slides e dê uma olhada no
 [`docs/uso-de-ia.md`](../uso-de-ia.md), principalmente na tabela de proporção.
 
 **Em uma frase:** demos à IA um pacote de contexto e um guia de regras, verificamos com
@@ -58,7 +58,7 @@ linter e testes, e medimos honestamente quanto do código veio dela.
 | Quantos testes? | 59 no núcleo, 174 contando as duas aplicações. Todos passam. |
 | Que ferramenta de IA? | Claude Code, com os modelos Claude Opus 5 e 5.5, plano pago. Nenhum limite atrapalhou. |
 | Como mediram quanto veio da IA? | Seguindo cada arquivo do núcleo até a origem no git: 14% nasceu sem IA, 10% é código nosso refatorado com IA, 76% são extensões geradas com IA. O `git blame` dava 92%, mas enganava: refatorar reescreve as linhas. |
-| Como era o prompt? | Cinco partes: contexto, tarefa, critérios, restrições e saída. O exemplo está no slide 14: pedimos duas arquiteturas e proibimos a IA de escolher. |
+| Como era o prompt? | Cinco partes: contexto, tarefa, critérios, restrições e saída. O exemplo está no slide 16: pedimos duas arquiteturas e proibimos a IA de escolher. |
 
 **Frase de passagem:** *"o José Davi responde essa."*
 
@@ -66,9 +66,9 @@ linter e testes, e medimos honestamente quanto do código veio dela.
 
 ## José Davi · arquitetura, demonstração e perguntas
 
-**Slides 6 a 12 e 18.** O que estudar, por ordem de retorno:
+**Slides 6 a 14 e 20.** O que estudar, por ordem de retorno:
 
-1. As notas de fala dos slides 6 a 12.
+1. As notas de fala dos slides 6 a 14. Os slides 11 a 13 são o tutorial de uso, que o professor pediu: siga o código de [`ExemploDeAdaptacaoTest`](../../backend/iam-core/src/test/java/ExemploDeAdaptacaoTest.java) uma vez, de cima a baixo.
 2. O [`backend/iam-core/README.md`](../../backend/iam-core/README.md): "O modelo", "As
    condições são dado", "As cinco perguntas", "Papéis…" e "O que ele deliberadamente não faz".
 3. As "Perguntas que provavelmente virão", no fim do [`ROTEIRO.md`](../../ROTEIRO.md).
@@ -87,7 +87,7 @@ linter e testes, e medimos honestamente quanto do código veio dela.
 | Tratamento de erros | `CLAUDE.md`, "Erros" | negar é uma `Decisao`, não exceção; quem vira 403 é a rota |
 | Testes | 174, `ConsultabilidadeTest` | o teste de invariante cobre todos os operadores, pela lista do próprio código |
 | Pacote de contexto e prompt | `/docs`, `uso-de-ia.md` | o que a IA lê; prompt em cinco partes |
-| Publicação | README, "Sobre a publicação" | é uma biblioteca que os backends importam; o console roda local |
+| Publicação | README, "Sobre a publicação" | é uma biblioteca; combinado com o professor, a apresentação é um tutorial de uso dela, e o console roda local |
 
 ### Perguntas técnicas prováveis
 
@@ -101,7 +101,7 @@ linter e testes, e medimos honestamente quanto do código veio dela.
 | E o desempenho? | A decisão percorre só a política de quem pede, que é pequena. As consultas podam antes de avaliar. |
 | Papel e grupo são a mesma coisa? | Não. O grupo vale sempre; o papel só enquanto é exercido, numa sessão. Sob o papel, `principal:id` é o id da sessão. Mostre com `pnpm tour --ato 5`. |
 | E compartilhar um recurso? | Política no próprio recurso, como no S3: o dono concede sem mexer na política de ninguém. `pnpm tour --ato 4`. |
-| Por que não publicaram? | É uma biblioteca: quem publica é o sistema que a usa. O console roda localmente para demonstrar. |
+| Por que não publicaram? | É uma biblioteca: quem publica é o sistema que a usa. Combinamos com o professor apresentar um tutorial de uso; o console roda localmente para demonstrar. |
 
 ---
 

@@ -305,9 +305,9 @@ Quem abre: Davi Aloízio. Uma frase só: "Nosso projeto é uma biblioteca de aut
 
 <div class="roteiro">
 <div class="linha"><span class="min">2 min</span><span>O sistema: o problema, um exemplo e as histórias</span><span class="quem">Davi Aloízio</span></div>
-<div class="linha"><span class="min">3 min</span><span>Arquitetura: as decisões e o C4</span><span class="quem">José Davi</span></div>
-<div class="linha"><span class="min">4 min</span><span>Em funcionamento: a API e a demonstração</span><span class="quem">José Davi</span></div>
-<div class="linha"><span class="min">3 min</span><span>Como construímos com IA: contexto, guia, qualidade e uso</span><span class="quem">Wellington</span></div>
+<div class="linha"><span class="min">2,5 min</span><span>Arquitetura: as decisões e o C4</span><span class="quem">José Davi</span></div>
+<div class="linha"><span class="min">5 min</span><span>Tutorial de uso da biblioteca e as funcionalidades no console</span><span class="quem">José Davi</span></div>
+<div class="linha"><span class="min">2,5 min</span><span>Como construímos com IA: contexto, guia, qualidade e uso</span><span class="quem">Wellington</span></div>
 <div class="linha"><span class="min">2 min</span><span>Retrospectiva: os erros da IA</span><span class="quem">Davi Aloízio</span></div>
 <div class="linha"><span class="min">1 min</span><span>Encerramento e perguntas</span><span class="quem">José Davi</span></div>
 </div>
@@ -441,7 +441,7 @@ Expressar e evoluir: curingas (EDITAR_* vale para todas as ações de editar), p
 
 <!-- header: Arquitetura -->
 
-<div class="tempo">3 min</div>
+<div class="tempo">2,5 min</div>
 
 # Projeto arquitetural
 
@@ -625,13 +625,121 @@ Resource é uma interface: as classes da aplicação a implementam (Turma, Post)
 
 ---
 
-<!-- header: Em funcionamento -->
+<!-- header: Tutorial -->
 
-<div class="tempo">4 min</div>
+<div class="tempo">5 min</div>
 
-# A API da biblioteca: as cinco perguntas
+# Tutorial · 1 a 3: ensinar o seu domínio à biblioteca
 
-## O que um backend chama, com respostas reais do cenário da demonstração
+## Um repositório de arquivos, do zero. Os trechos vêm de um teste do projeto
+
+<div class="cols wide-left">
+<div>
+
+```java
+// 1. o vocabulário é seu: interfaces, não enums da biblioteca
+enum Acao implements Action { LER, ESCREVER, APAGAR }
+enum Tipo implements ResourceType { ARQUIVO }
+
+// 2. seus objetos viram recursos
+record Arquivo(String id, String donoId) implements Resource {
+  public ResourceType getType() { return Tipo.ARQUIVO; }
+  public String getId() { return id; }
+}
+
+// 3. como a biblioteca lê um arquivo
+AttributeProvider atributos = new AttributeProvider() {
+  public ResourceType tipo() { return Tipo.ARQUIVO; }
+  public Map<String, List<String>> atributosDe(Resource r) {
+    return Map.of("donoId", List.of(((Arquivo) r).donoId()));
+  }
+};
+```
+
+</div>
+<div>
+
+<div style="display: grid; gap: 12px">
+<div class="caixa"><i>0 · dependência</i><code>poo:iam-core</code>, um módulo Maven que só importa <code>java.*</code>.</div>
+<div class="caixa"><i>1 · vocabulário</i>Ações e tipos são do sistema que usa. A biblioteca não sabe o que é um arquivo.</div>
+<div class="caixa"><i>2 · recurso</i>Qualquer objeto, com tipo e id.</div>
+<div class="caixa"><i>3 · atributos</i>O que as regras podem ler dele: aqui, o dono. É a única interface obrigatória.</div>
+</div>
+
+</div>
+</div>
+
+<!--
+Combinado com o professor: a demonstração é um tutorial de uso da biblioteca.
+Este é o caminho de quem quer usar o IAM Core no seu sistema. O exemplo é um repositório de arquivos, que não é nem o classroom nem o console.
+Passo 0: a biblioteca é um módulo Maven sem nenhuma dependência.
+Passo 1: o vocabulário. Ações e tipos de recurso são do sistema que usa; a biblioteca só pede que implementem as interfaces Action e ResourceType.
+Passo 2: qualquer objeto vira um recurso, bastando dizer o tipo e o id.
+Passo 3: o AttributeProvider diz o que as regras podem ler do recurso. Aqui, o dono do arquivo.
+Este código é teste: ExemploDeAdaptacaoTest. Se a API mudar, o tutorial quebra no mvn test em vez de ficar desatualizado.
+-->
+
+---
+
+<!-- header: Tutorial -->
+
+# Tutorial · 4 e 5: escrever a regra e montar
+
+## A política é um documento. A montagem é uma linha por peça que o sistema quiser ligar
+
+<div class="cols">
+<div>
+
+```json
+{ "nome": "Colaborador", "statements": [
+  { "effect": "ALLOW", "action": "*",
+    "resource": "ARQUIVO",
+    "condition": { "Igual":
+      { "recurso:donoId": ["${principal:id}"] } } },
+  { "effect": "ALLOW", "action": "LER",
+    "resource": "ARQUIVO" } ] }
+```
+
+<p class="nota">4 · O dono faz tudo; qualquer um lê. Uma regra só serve a todo mundo, por causa da variável <code>${principal:id}</code>.</p>
+
+</div>
+<div>
+
+```java
+// 4. carregar e anexar a um grupo
+var politicas = PolicyRepository.deDocumento(doc);
+equipe.anexar(politicas.porNome("Colaborador"));
+
+// 5. montar
+var iam = IamFactory.novo()
+    .atributos(atributos)
+    .catalogo(...)    // opcional
+    .principais(...)  // opcional
+    .construir();
+
+iam.motor().isAllowed(ana, ESCREVER, daAna);   // true
+iam.motor().isAllowed(ana, ESCREVER, doBruno); // false
+```
+
+</div>
+</div>
+
+<div class="faixa">Nenhum <code>if</code> de permissão no sistema: ele pergunta, e a biblioteca responde.</div>
+
+<!--
+Passo 4: a regra é um documento, no formato da AWS. Ela diz: em arquivos, quem é o dono pode tudo; ler é para todos. A variável principal:id é trocada por quem pede, e por isso uma regra só serve para todo mundo.
+A política é anexada a um grupo; Ana e Bruno estão nele.
+Passo 5: o IamFactory monta o componente. Só os atributos são obrigatórios; o catálogo e o diretório de principais são para as consultas ao contrário.
+Daí em diante o sistema só pergunta. O próximo slide mostra as cinco perguntas que ele pode fazer.
+-->
+
+---
+
+<!-- header: Tutorial -->
+
+# Tutorial · 6: as cinco perguntas
+
+## O que um sistema pergunta à biblioteca, com respostas reais do cenário da demonstração
 
 <table class="perguntas">
 <tr><th>pergunta</th><th>chamada</th><th>responde</th></tr>
@@ -665,9 +773,9 @@ As respostas são reais: foram tiradas do console rodando.
 
 <!-- header: Demonstração -->
 
-# Protótipo em execução
+# As funcionalidades, no console
 
-## O console, uma das aplicações do núcleo, rodando local
+## O console é uma aplicação da biblioteca: cada tela é uma das perguntas, rodando local
 
 <div class="itens">
 <div class="item"><span class="n">1</span><span class="t">HU-01 · HU-09</span><span class="d">Perguntar: o Bruno não escreve no bucket da Ana, e a tela mostra os valores que a condição comparou</span></div>
@@ -690,7 +798,7 @@ Se o tour falhar: siga o roteiro manual em docs/entrega-prototipo/roteiro-demo.m
 
 <!-- header: Contexto para a IA -->
 
-<div class="tempo">3 min</div>
+<div class="tempo">2,5 min</div>
 
 # Pacote de contexto em <code>/docs</code>
 

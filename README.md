@@ -21,7 +21,9 @@ Prof. Patrick Brito · apresentação em 04/12/2026
 
 **Sobre a publicação.** O produto é uma biblioteca que os backends importam, e não uma
 aplicação com site e banco próprios (ADR-001). Por isso não há URLs no Render, na Vercel
-ou no Neon. O que se executa são as duas aplicações de demonstração abaixo, localmente.
+ou no Neon; combinamos com o professor apresentar, no lugar, um tutorial de uso da
+biblioteca (slides 11 a 13). O que se executa são as duas aplicações de demonstração
+abaixo, localmente.
 
 ## O repositório
 
